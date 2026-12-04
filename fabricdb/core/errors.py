@@ -42,4 +42,12 @@ class ClaimRejectedByQualityGateError(FabricError):
 
 
 #: Deprecated name from before the rename to fabricdb, kept for one release.
-AttestError = FabricError  # rename: keep
+
+
+def __getattr__(name: str):
+    if name == "AttestError":  # rename: keep
+        import warnings
+        warnings.warn("AttestError is renamed FabricError; the old name will be removed in the "
+                      "next release.", DeprecationWarning, stacklevel=2)
+        return FabricError
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

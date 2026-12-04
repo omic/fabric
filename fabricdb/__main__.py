@@ -35,7 +35,7 @@ def _register_vocabs(db, vocabs):
         except ImportError:
             print(
                 f"Warning: '{v}' vocabulary requires "
-                "attestdb-intelligence (pip install fabricdb-enterprise)"
+                "Fabric Enterprise (fabricdb-enterprise), which is not on PyPI"
             )
 
 
@@ -702,7 +702,7 @@ def main():
         "audit-quality",
         help="Audit extraction-quality of claims in a database",
     )
-    p_audit.add_argument("--db", required=True, help="Path to .attest database")
+    p_audit.add_argument("--db", required=True, help="Store path (.fab, or .attest)")
     p_audit.add_argument(
         "--apply", action="store_true",
         help="Write extraction_quality tags into flagged claim payloads",
@@ -713,7 +713,7 @@ def main():
         "build-equivalence",
         help="Find claim-equivalence groups (predicate synonyms)",
     )
-    p_equiv.add_argument("--db", required=True, help="Path to .attest database")
+    p_equiv.add_argument("--db", required=True, help="Store path (.fab, or .attest)")
     p_equiv.add_argument(
         "--apply", action="store_true",
         help="Write same_claim_as meta-claims (non-destructive)",
@@ -732,7 +732,7 @@ def main():
         "export",
         help="Export a portable claim bundle (JSONL) for a scope and time range",
     )
-    p_export.add_argument("--db", required=True, help="Path to .attest database")
+    p_export.add_argument("--db", required=True, help="Store path (.fab, or .attest)")
     p_export.add_argument(
         "--scope", default="all",
         help="all | workstream:NAME | user:EMAIL | topic:ENTITY_ID",

@@ -319,7 +319,7 @@ dependencies = [
 
 [[package]]
 name = "fabricdb-py"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "fabricdb-core",
  "fabricdb-store",

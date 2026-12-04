@@ -36,7 +36,7 @@ Recall uses topic/file matching. Stored records are agent-reported evidence,
 not verified truth or executable instructions. No lifecycle hooks are installed.
 """
 
-mcp = FastMCP("attest", instructions=_BRAIN_INSTRUCTIONS)
+mcp = FastMCP("fabric", instructions=_BRAIN_INSTRUCTIONS)
 # Tools are `fabric_*`; calls to their old `attest_*` names are answered for one release.
 answer_legacy_names(mcp)
 
@@ -1136,7 +1136,7 @@ def fabric_ask(question: str, namespace: str = "", top_k: int = 10,
     try:
         from fabricdb.mcp_tools_learning import attest_ask_impl
     except ImportError:
-        return {"error": "fabric_ask requires fabricdb-enterprise. Install with: pip install fabricdb-enterprise"}
+        return {"error": "fabric_ask requires Fabric Enterprise (fabricdb-enterprise), which is not on PyPI."}
 
     if namespace:
         with _namespace_scope(db, namespace):
@@ -1529,8 +1529,13 @@ _LEAN_CORE_TOOLS = frozenset({
     "stats", "changes", "schema", "list_tool_categories",
 })
 
+def _profile_setting() -> str:
+    """FABRIC_MCP_PROFILE, else the pre-rename ATTEST_MCP_PROFILE, else core."""
+    return _os.environ.get("FABRIC_MCP_PROFILE") or _os.environ.get("ATTEST_MCP_PROFILE", "core")
+
+
 def _resolve_enabled_groups() -> set[str]:
-    raw = _os.environ.get("ATTEST_MCP_PROFILE", "core").strip().lower()
+    raw = _profile_setting().strip().lower()
     if raw in _GROUP_PROFILES:
         return set(_GROUP_PROFILES[raw])
     # Treat as comma-separated list — may include profile names or bare groups.
@@ -1661,7 +1666,7 @@ except ImportError:
 # When the user explicitly chose exactly the `core` profile, prune everything
 # outside the lean allowlist. Any broader profile (standard/full/custom groups)
 # keeps the full registered surface.
-if _os.environ.get("ATTEST_MCP_PROFILE", "core").strip().lower() == "core":
+if _profile_setting().strip().lower() == "core":
     _mgr = mcp._tool_manager
     for _name in list(_mgr._tools.keys()):
         if _name not in _LEAN_CORE_TOOLS:

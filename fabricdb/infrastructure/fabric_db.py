@@ -11,6 +11,7 @@ import shutil
 import tempfile
 import threading
 import time
+import warnings
 from collections import deque
 from typing import TYPE_CHECKING
 
@@ -150,6 +151,18 @@ def store_directory(db_path: str) -> str:
     return new
 
 
+
+def sidecar_base(db_path: str) -> str:
+    """The path a store's sidecars are named from (`<base>.chain.json`, `<base>.usearch`, ...).
+
+    A path spelled with the other store suffix names the store it resolves to, so `x.attest`
+    opened after `fabricdb migrate-store x` reads the sidecars that were moved to `x.fab.*`.
+    """
+    if store_suffix(db_path) in (STORE_SUFFIX, LEGACY_STORE_SUFFIX):
+        return store_directory(db_path)
+    return db_path
+
+
 def migrate_store_suffix(db_path: str, *, dry_run: bool = False) -> list[tuple[str, str]]:
     """Rename a store made before the rename to fabricdb, `<path>.attest`, and its sidecars
     (`<path>.attest.*`) to `<path>.fab` and `<path>.fab.*`. Returns the renames, in order.
@@ -158,7 +171,10 @@ def migrate_store_suffix(db_path: str, *, dry_run: bool = False) -> list[tuple[s
     Sidecars named from `<path>` itself (`<path>.chain.json`, `<path>.security.json`) do not
     change. An `.attest` store needs no migration to be opened; this only renames it.
     """
-    import fcntl
+    try:
+        import fcntl
+    except ImportError:  # Windows: a store open elsewhere cannot be renamed there
+        fcntl = None
 
     base = db_path[: -len(LEGACY_STORE_SUFFIX)] if db_path.endswith(LEGACY_STORE_SUFFIX) else db_path
     legacy, new = base + LEGACY_STORE_SUFFIX, base + STORE_SUFFIX
@@ -179,14 +195,24 @@ def migrate_store_suffix(db_path: str, *, dry_run: bool = False) -> list[tuple[s
         return renames
     lock_path = legacy + ".lock"
     with builtins.open(lock_path, "a") as lock:
+        if fcntl is not None:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise RuntimeError(
+                    f"{legacy} is open in another process; close it before migrating") from None
+        done: list[tuple[str, str]] = []
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise RuntimeError(f"{legacy} is open in another process; close it before migrating") from None
-        for src, dst in renames:
-            if src != lock_path:
-                os.rename(src, dst)
-        os.rename(lock_path, new + ".lock")
+            for src, dst in renames:
+                if src != lock_path:
+                    os.rename(src, dst)
+                    done.append((src, dst))
+        except OSError:
+            # Put back what was moved, so the store and its sidecars keep one name.
+            for src, dst in reversed(done):
+                os.rename(dst, src)
+            raise
+    os.rename(lock_path, new + ".lock")
     return renames
 
 
@@ -536,7 +562,7 @@ class FabricDB:
         an error.
         """
         instance = cls.__new__(cls)
-        instance._db_path = db_path
+        instance._db_path = sidecar_base(db_path)
         instance._embedding_dim = None
         instance._embedding_spaces = None
         instance._strict = False
@@ -616,7 +642,7 @@ class FabricDB:
         strict: bool = False,
         embedding_spaces: dict[str, int] | None = None,
     ):
-        self._db_path = db_path
+        self._db_path = sidecar_base(db_path)
         self._embedding_dim = embedding_dim
         self._strict = strict
         self._embedding_spaces = embedding_spaces
@@ -2078,6 +2104,10 @@ class FabricDB:
         store_ext = next((store_suffix(e) for e in os.listdir(src_path)
                           if store_suffix(e) in (STORE_SUFFIX, LEGACY_STORE_SUFFIX)), STORE_SUFFIX)
 
+        suffix = store_suffix(dest_path)
+        if suffix in (STORE_SUFFIX, LEGACY_STORE_SUFFIX):
+            dest_path = dest_path[: -len(suffix)] + store_ext
+
         # Copy store files from snapshot
         for entry in os.listdir(src_path):
             src_file = os.path.join(src_path, entry)
@@ -2305,8 +2335,8 @@ class FabricDB:
                 from fabricdb_enterprise.narrative import generate_llm_narrative
             except ImportError:
                 raise ImportError(
-                    "LLM narrative requires fabricdb-enterprise: "
-                    "pip install fabricdb-enterprise"
+                    "LLM narrative requires Fabric Enterprise "
+                    "(fabricdb-enterprise), which is not on PyPI"
                 )
             frame.narrative = generate_llm_narrative(
                 frame,
@@ -3521,8 +3551,8 @@ class FabricDB:
             from fabricdb_enterprise.topology import KnowledgeTopology
         except ImportError:
             raise ImportError(
-                "Knowledge topology requires fabricdb-enterprise: "
-                "pip install fabricdb-enterprise"
+                "Knowledge topology requires Fabric Enterprise "
+                "(fabricdb-enterprise), which is not on PyPI"
             )
 
         adj = self.get_adjacency_list()
@@ -4464,4 +4494,9 @@ def open(
 
 
 #: Deprecated name from before the rename to fabricdb, kept for one release.
-AttestDB = FabricDB  # rename: keep
+def __getattr__(name: str):
+    if name == "AttestDB":  # rename: keep
+        warnings.warn("AttestDB is renamed FabricDB; the old name will be removed in the next "
+                      "release.", DeprecationWarning, stacklevel=2)
+        return FabricDB
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

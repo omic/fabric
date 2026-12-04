@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import importlib.abc
 import importlib.util
+import os
 import sys
 import warnings
 
@@ -29,6 +30,12 @@ class _Alias(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     def find_spec(self, fullname, path=None, target=None):
         if not fullname.startswith(OLD + "."):
             return None
+        # This package's own modules (the old commands) load from here, not from fabricdb.
+        own = os.path.join(os.path.dirname(__file__), fullname[len(OLD) + 1:] + ".py")
+        if os.path.isfile(own):
+            return importlib.util.spec_from_file_location(fullname, own)
+        if importlib.util.find_spec(new_name(fullname)) is None:
+            return None
         return importlib.util.spec_from_loader(fullname, self)
 
     def create_module(self, spec):
@@ -36,6 +43,17 @@ class _Alias(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 
     def exec_module(self, module):
         pass
+
+    # `python -m attestdb.<module>` (written into client configs by 0.2) runs the fabricdb module.
+    def _target(self, fullname):
+        return importlib.util.find_spec(new_name(fullname))
+
+    def is_package(self, fullname):
+        return self._target(fullname).submodule_search_locations is not None
+
+    def get_code(self, fullname):
+        spec = self._target(fullname)
+        return spec.loader.get_code(spec.name)
 
 
 if not any(isinstance(f, _Alias) and getattr(f, "old", None) == OLD for f in sys.meta_path):

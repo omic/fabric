@@ -1,14 +1,12 @@
 """Fabric: a brain for AI agents that actually learns."""
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 # Lazy-import table: name -> (module_path, attribute_name)
 # Open-source engine only — intelligence & connectors are in fabricdb-enterprise.
 _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     # Infrastructure
     "FabricDB": ("fabricdb.infrastructure.fabric_db", "FabricDB"),
-    # Deprecated name from before the rename, kept for one release.
-    "AttestDB": ("fabricdb.infrastructure.fabric_db", "FabricDB"),  # rename: keep
     "open": ("fabricdb.infrastructure.fabric_db", "open"),
     # Core types
     "AskResult": ("fabricdb.core.types", "AskResult"),
@@ -123,6 +121,12 @@ _ENTERPRISE_IMPORTS: dict[str, tuple[str, str]] = {
 
 
 def __getattr__(name: str):
+    if name in ("AttestDB", "AttestError"):  # rename: keep
+        import importlib
+        module = ("fabricdb.infrastructure.fabric_db" if name == "AttestDB"
+                  else "fabricdb.core.errors")
+        # The module warns; the name is not cached here, so every use warns.
+        return getattr(importlib.import_module(module), name)
     if name == "SubstrateDB":
         from fabricdb.infrastructure.fabric_db import FabricDB
         globals()["SubstrateDB"] = FabricDB
@@ -145,7 +149,7 @@ def __getattr__(name: str):
         except ImportError:
             raise ImportError(
                 f"{name} requires closed-source components. "
-                f"Install fabricdb-enterprise: pip install fabricdb-enterprise"
+                f"They ship in Fabric Enterprise (fabricdb-enterprise), which is not on PyPI."
             ) from None
     raise AttributeError(f"module 'fabricdb' has no attribute {name!r}")
 

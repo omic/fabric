@@ -130,8 +130,8 @@ class IntelligenceGateway:
                 from fabricdb_enterprise.researcher import Researcher
             except ImportError:
                 raise ImportError(
-                    "Researcher requires fabricdb-enterprise: "
-                    "pip install fabricdb-enterprise"
+                    "Researcher requires Fabric Enterprise "
+                    "(fabricdb-enterprise), which is not on PyPI"
                 )
             self._researcher = Researcher(
                 self._db, model=self._curator_model,

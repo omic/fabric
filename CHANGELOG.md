@@ -1,6 +1,18 @@
 # Release notes
 
-## 0.3.0 (unreleased)
+## 0.3.1
+
+Fixes upgrades from attestdb 0.2, found in review of 0.3.0 (yanked). `fabricdb-py` moves to 0.3.1 with it, unchanged.
+
+- `import attestdb` and the `attest*` commands now ship in the `attestdb` 0.3.1 package (source in `compat/attestdb`), which depends on `fabricdb`. In 0.3.0 the `fabricdb` wheel carried them, so upgrading or uninstalling `attestdb` 0.2, which lists the same files, deleted them.
+- `python -m attestdb.<module>`, which 0.2 wrote into MCP client configs, runs the `fabricdb` module again.
+- A store migrated with `fabricdb migrate-store` and opened by its old `.attest` path finds its sidecars (vector index, audit chain, security policy, aliases) at their new `.fab` names. Before, it opened without them and without an error.
+- Restoring an `.attest` snapshot to a `.fab` path restores the store, not an empty one.
+- `AttestDB`, `AttestError` and the `attest*` commands warn that they are renamed. `fabricdb-mcp install` writes `fabricdb-mcp` into new configs and still finds hooks written by `attest-mcp`.
+- `migrate-store` works without `fcntl` (Windows) and puts back the files it already renamed if one rename fails.
+- The MCP server is named `fabric`; `FABRIC_MCP_PROFILE` is read before `ATTEST_MCP_PROFILE`. Messages no longer suggest `pip install fabricdb-enterprise`, which is not on PyPI.
+
+## 0.3.0
 
 - Renamed: the package is now `fabricdb` (`pip install fabricdb`, `import fabricdb`), the native wheel `fabricdb-py`, the Rust crates `fabricdb-core`, `fabricdb-store` and `fabricdb-migrate`, and the CLI `fabricdb`. `FabricDB` and `FabricError` replace `AttestDB` and `AttestError`.
 - New stores are `<name>.fab`. Existing `<name>.attest` stores open where they are, with their own lock and sidecar names; `fabricdb migrate-store <name>` renames one to `.fab`. If both `<name>.fab` and `<name>.attest` exist, opening `<name>` is refused.

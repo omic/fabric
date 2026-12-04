@@ -87,6 +87,15 @@ TOOLS = {
 }
 
 
+#: Commands this installer writes into hooks: the current one and the name before the rename,
+#: so hooks written by 0.2 are found, replaced and removed.
+OUR_COMMANDS = ("fabricdb-mcp", "attest-mcp", "fabricdb.mcp_install", "attestdb.mcp_install")
+
+
+def _is_our_command(command: str) -> bool:
+    return any(name in command for name in OUR_COMMANDS)
+
+
 def _find_attest_mcp() -> str:
     """Find the attest-mcp entry point co-located with the running Python.
 
@@ -95,12 +104,12 @@ def _find_attest_mcp() -> str:
     version, even when a stale attest-mcp exists elsewhere on PATH.
     """
     exe_dir = Path(sys.executable).parent
-    for name in ("attest-mcp", "attest-mcp.exe"):
+    for name in ("fabricdb-mcp", "fabricdb-mcp.exe"):
         candidate = exe_dir / name
         if candidate.exists():
             return str(candidate)
     # Fall back to PATH (but may find stale version)
-    found = shutil.which("attest-mcp")
+    found = shutil.which("fabricdb-mcp")
     return found or ""
 
 
@@ -172,7 +181,8 @@ def _mcp_server_entry(gateway: bool = False, surface: str = "curated") -> dict:
             # Tool-surface profile: "core" (default, ~8K tokens) keeps the
             # per-turn MCP tool list small. Set "standard" (~13K) or "full"
             # (~24K, all 165 tools) to opt back in. Inherits any pre-set value.
-            "ATTEST_MCP_PROFILE": os.environ.get("ATTEST_MCP_PROFILE", "core"),
+            "FABRIC_MCP_PROFILE": (os.environ.get("FABRIC_MCP_PROFILE")
+                               or os.environ.get("ATTEST_MCP_PROFILE", "core")),
         },
     }
     return entry
@@ -286,7 +296,7 @@ def install(
         if tool_key == "codex":
             notify = existing.get("notify", [])
             if isinstance(notify, list) and "hook" in notify and any(
-                "attest-mcp" in str(part) or "mcp_install" in str(part) for part in notify
+                _is_our_command(str(part)) or "mcp_install" in str(part) for part in notify
             ):
                 del existing["notify"]
                 print("  Removed the obsolete Attest Codex notify hook")
@@ -357,7 +367,7 @@ def _install_claude_hooks(scope: str) -> None:
     def _is_attest_hook(h: dict) -> bool:
         """Check if a hook entry is an attest hook."""
         return any(
-            "attest-mcp" in (hk.get("command", "") or "")
+            _is_our_command(hk.get("command", "") or "")
             or "mcp_install" in (hk.get("command", "") or "")
             for hk in h.get("hooks", [])
         )
@@ -427,7 +437,7 @@ def _install_gemini_hooks(scope: str) -> None:
 
     def _is_attest_hook(h: dict) -> bool:
         return any(
-            "attest-mcp" in (hk.get("command", "") or "")
+            _is_our_command(hk.get("command", "") or "")
             or "mcp_install" in (hk.get("command", "") or "")
             for hk in h.get("hooks", [])
         )
@@ -480,7 +490,7 @@ def _install_codex_hooks() -> None:
     cleaned = []
     for line in existing_text.splitlines():
         stripped = line.strip()
-        if stripped.startswith("notify =") and "attest-mcp" in stripped:
+        if stripped.startswith("notify =") and _is_our_command(stripped):
             continue
         cleaned.append(line)
     cleaned.append(new_line)
@@ -2445,7 +2455,7 @@ def uninstall(tools: list[str] | None = None) -> list[str]:
     # Remove hooks (SessionStart, PreToolUse, PostToolUse, Stop)
     def _is_attest_hook(h: dict) -> bool:
         return any(
-            "attest-mcp" in (hk.get("command", "") or "")
+            _is_our_command(hk.get("command", "") or "")
             or "mcp_install" in (hk.get("command", "") or "")
             for hk in h.get("hooks", [])
         )
