@@ -38,13 +38,13 @@ PRIVATE_SUFFIXES = {
     ".lmdb",
 }
 PUBLIC_HEURISTICS = {
-    "attestdb/intelligence/__init__.py",
-    "attestdb/intelligence/heuristic_extractor.py",
-    "attestdb/intelligence/extraction_types.py",
+    "fabricdb/intelligence/__init__.py",
+    "fabricdb/intelligence/heuristic_extractor.py",
+    "fabricdb/intelligence/extraction_types.py",
 }
 NATIVE_INIT = (
-    b"from .attest_rust import *\n\n__doc__ = attest_rust.__doc__\n"
-    b'if hasattr(attest_rust, "__all__"):\n    __all__ = attest_rust.__all__'
+    b"from .fabricdb_rust import *\n\n__doc__ = fabricdb_rust.__doc__\n"
+    b'if hasattr(fabricdb_rust, "__all__"):\n    __all__ = fabricdb_rust.__all__'
 )
 
 
@@ -123,7 +123,7 @@ def approved_payload(root: Path, manifest: dict, name: str, data: bytes, native:
     if native:
         source = "rust/" + name
         if name in {"pyproject.toml", "LICENSE"}:
-            source = "rust/attest-py/" + name
+            source = "rust/fabricdb-py/" + name
     expected = manifest["files"].get(source)
     if expected and hashlib.sha256(data).hexdigest() == expected:
         return
@@ -133,10 +133,10 @@ def approved_payload(root: Path, manifest: dict, name: str, data: bytes, native:
         normalised = copy.deepcopy(original)
         if name == "Cargo.toml":
             normalised["workspace"]["members"] = [
-                m for m in original["workspace"]["members"] if m != "attest-migrate"
+                m for m in original["workspace"]["members"] if m != "fabricdb-migrate"
             ]
         else:
-            normalised["tool"]["maturin"]["manifest-path"] = "attest-py/Cargo.toml"
+            normalised["tool"]["maturin"]["manifest-path"] = "fabricdb-py/Cargo.toml"
         if tomllib.loads(data.decode()) == normalised:
             return
     raise ArtifactError(f"Unreviewed file or changed payload: {name}")
@@ -147,7 +147,7 @@ def check_artifact(path: Path, root: Path, manifest: dict) -> dict:
     package = next(
         (
             p
-            for p in ("attestdb", "attest_py")
+            for p in ("fabricdb", "fabricdb_py")
             if path.name.startswith(p + "-" + version + "-")
             or path.name == p + "-" + version + ".tar.gz"
         ),
@@ -156,7 +156,7 @@ def check_artifact(path: Path, root: Path, manifest: dict) -> dict:
     if package is None:
         raise ArtifactError(f"Unexpected artifact identity: {path.name}")
     wheel = path.name.endswith(".whl")
-    native = package == "attest_py"
+    native = package == "fabricdb_py"
     seen: set[str] = set()
     binaries = 0
     metadata_found = False
@@ -181,7 +181,7 @@ def check_artifact(path: Path, root: Path, manifest: dict) -> dict:
                 "entry_points.txt",
                 "LICENSE",
                 "licenses/LICENSE",
-                "sboms/attest-py.cyclonedx.json",
+                "sboms/fabricdb-py.cyclonedx.json",
             }:
                 raise ArtifactError(f"Unexpected wheel metadata file: {name}")
             check_metadata(name, data, package, version)
@@ -190,12 +190,12 @@ def check_artifact(path: Path, root: Path, manifest: dict) -> dict:
                 raise ArtifactError(f"License payload mismatch: {name}")
             return
         if native and wheel:
-            if name == "attest_rust/__init__.py" and data == NATIVE_INIT:
+            if name == "fabricdb_rust/__init__.py" and data == NATIVE_INIT:
                 return
             member = PurePosixPath(name)
             if (
-                member.parent.as_posix() == "attest_rust"
-                and member.name.startswith("attest_rust.")
+                member.parent.as_posix() == "fabricdb_rust"
+                and member.name.startswith("fabricdb_rust.")
                 and member.suffix in {".so", ".pyd"}
             ):
                 binaries += 1

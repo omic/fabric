@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from attestdb.core.types import (
+from fabricdb.core.types import (
     AuditTrail,
     ClaimInput,
     ConsensusReport,

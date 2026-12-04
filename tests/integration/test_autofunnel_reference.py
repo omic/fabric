@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from attestdb import AttestDB
+from fabricdb import FabricDB
 
 PATH = Path(__file__).resolve().parents[2] / "examples/autofunnel_reference.py"
 SPEC = importlib.util.spec_from_file_location("autofunnel_reference", PATH)
@@ -20,7 +20,7 @@ SPEC.loader.exec_module(funnel)
 
 @pytest.fixture
 def db(tmp_path):
-    store = AttestDB(str(tmp_path / "funnel.attest"), embedding_dim=None)
+    store = FabricDB(str(tmp_path / "funnel.attest"), embedding_dim=None)
     try:
         funnel.add_fact(store, "account_priority", "Keep evidence", "synthetic-account")
         funnel.add_fact(store, "product_capability", "Store sourced claims", "synthetic-product")
@@ -39,7 +39,7 @@ def test_evidence_gap_closes_and_withdrawal_blocks_old_approval(tmp_path):
     staged = result["local_outbox"]
     assert staged["delivery_enabled"] is False
     assert staged["observed_outcome"] is None
-    db = AttestDB(str(tmp_path / "funnel.attest"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / "funnel.attest"), embedding_dim=None)
     try:
         claim = db.get_claim(staged["claim_id"])
         assert claim.payload.data["draft"]["body"] == staged["draft"]["body"]

@@ -1,6 +1,6 @@
-# Contributing to Attest
+# Contributing to Fabric
 
-Thank you for your interest in contributing to Attest.
+Thank you for your interest in contributing to Fabric.
 
 ## Getting Started
 
@@ -11,7 +11,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,mcp]"
 
 # Build Rust extension
-cd rust/attest-py && maturin develop --release && cd ../..
+cd rust/fabricdb-py && maturin develop --release && cd ../..
 
 # Run tests
 pytest tests/unit/ tests/integration/ -v
@@ -31,19 +31,19 @@ We welcome contributions in these areas:
 
 1. Fork the repository and create a feature branch from `main`
 2. Make your changes, ensuring all tests pass
-3. Run `ruff check attestdb/` and fix any lint issues
+3. Run `ruff check fabricdb/` and fix any lint issues
 4. Submit a PR with a clear description of the change
 
 ### PR Requirements
 
 - All existing tests must pass (`pytest tests/unit/ tests/integration/`)
 - Rust tests must pass (`cd rust && cargo test --all`)
-- No new lint errors (`ruff check attestdb/`)
+- No new lint errors (`ruff check fabricdb/`)
 - New features or bug fixes should include tests
 
 ## Architecture
 
-Attest is a claim-native database. Before contributing, read:
+Fabric is a claim-native database. Before contributing, read:
 
 - `docs/02_architecture.md` -- Full technical architecture
 - `docs/07_design_decisions.md` -- Critical invariants (normalization, hashing, provenance)
@@ -63,7 +63,7 @@ Attest is a claim-native database. Before contributing, read:
 
 ## Intelligence Layer
 
-The `intelligence/` and `connectors/` modules are not part of the open-source engine. They are available in `attestdb-enterprise`. If your contribution requires intelligence features, discuss in an issue first.
+The `intelligence/` and `connectors/` modules are not part of the open-source engine. They are available in `fabricdb-enterprise`. If your contribution requires intelligence features, discuss in an issue first.
 
 ## License
 

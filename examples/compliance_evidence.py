@@ -6,13 +6,13 @@ import json
 import tempfile
 from pathlib import Path
 
-from attestdb import AttestDB
-from attestdb.core.types import ClaimStatus
+from fabricdb import FabricDB
+from fabricdb.core.types import ClaimStatus
 
 CONTROLS = ("demo:access-review", "demo:backup-restore")
 
 
-def uncovered(db: AttestDB) -> list[str]:
+def uncovered(db: FabricDB) -> list[str]:
     """An obligation stays uncovered unless an active evidence link exists."""
     return [control for control in CONTROLS if not any(
         claim.predicate.id == "supported_by" and claim.status == ClaimStatus.ACTIVE
@@ -21,7 +21,7 @@ def uncovered(db: AttestDB) -> list[str]:
 
 
 def run_demo(db_path: str) -> dict:
-    db = AttestDB(db_path, embedding_dim=None)
+    db = FabricDB(db_path, embedding_dim=None)
     try:
         for control in CONTROLS:
             db.ingest(

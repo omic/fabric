@@ -1,15 +1,15 @@
-"""Tests for AttestDB event hook system."""
+"""Tests for FabricDB event hook system."""
 
 import tempfile
 
 import pytest
 
-from attestdb.infrastructure.attest_db import AttestDB
+from fabricdb.infrastructure.fabric_db import FabricDB
 
 
 @pytest.fixture()
 def db(tmp_path):
-    db = AttestDB(str(tmp_path / "test"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / "test"), embedding_dim=None)
     yield db
     db.close()
 

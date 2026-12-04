@@ -1,6 +1,6 @@
-# Attest: Science Vertical (Omic)
+# Fabric: Science Vertical (Omic)
 
-The computational biology use case at Omic is the first vertical that validates the core Attest engine. It's the most demanding test: provenance matters (experimental vs. computational evidence), contamination is dangerous (LLM hallucinations entering as ground truth), and cross-domain discovery is the highest-value output.
+The computational biology use case at Omic is the first vertical that validates the core Fabric engine. It's the most demanding test: provenance matters (experimental vs. computational evidence), contamination is dangerous (LLM hallucinations entering as ground truth), and cross-domain discovery is the highest-value output.
 
 ## What the Science Vertical Adds
 
@@ -143,7 +143,7 @@ Phased, provenance-tagged:
 
 ## Curator (Biology-Specific)
 
-An LLM-powered editorial agent that processes claims before ingestion. **Not part of the core engine** — it's an application that calls `attestdb.ingest()`.
+An LLM-powered editorial agent that processes claims before ingestion. **Not part of the core engine** — it's an application that calls `fabricdb.ingest()`.
 
 Responsibilities:
 - **Significance triage**: Is this claim worth storing? Routine expected results are filtered. Unexpected findings, contradictions, novel connections are kept. Curator has read access to the graph for context on what's already known.
@@ -159,7 +159,7 @@ Curator's own decisions are ingested as claims with `source_type: llm_inference,
 
 ## Insight Engine (Biology-Specific)
 
-An active learning system that scans the graph and generates hypotheses. **Not part of the core engine** — it's an application that queries Attest.
+An active learning system that scans the graph and generates hypotheses. **Not part of the core engine** — it's an application that queries Fabric.
 
 ### Bridge Predictions
 
@@ -204,11 +204,11 @@ Daily token budget (configurable). ~$15-50/month at steady state. Embedding gene
 ## Example Usage
 
 ```python
-import attestdb
+import fabricdb
 from attestdb_bio import BioCurator, BioInsightEngine, bio_vocabulary
 
 # Open database with biology vocabulary
-db = attestdb.open("./omic_evidence.db", embedding_dim=768)
+db = fabricdb.open("./omic_evidence.db", embedding_dim=768)
 bio_vocabulary.register(db)
 
 # Curator processes agent output

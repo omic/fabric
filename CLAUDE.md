@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Attest is a **claim-native database** for building reality models -- structured, provenanced, continuously-learning representations of organizational knowledge. The Rust engine is the sole backend.
+Fabric is a **claim-native database** for building reality models -- structured, provenanced, continuously-learning representations of organizational knowledge. The Rust engine is the sole backend.
 
-The first vertical is computational biology (Omic). Distribution model follows SQLite/DuckDB: `pip install attestdb`, zero infrastructure.
+The first vertical is computational biology (Omic). Distribution model follows SQLite/DuckDB: `pip install fabricdb`, zero infrastructure.
 
 ## Architecture (Key Concepts)
 
@@ -23,7 +23,7 @@ The first vertical is computational biology (Omic). Distribution model follows S
 ## Codebase Structure
 
 ```
-attestdb/
+fabricdb/
   core/           -- Types, normalization (locked), hashing (locked), confidence, vocabulary
   infrastructure/ -- ingestion, query_engine, embedding_index,
                     bulk_loader, attest_db, snapshot, migration
@@ -34,9 +34,9 @@ attestdb/
   intelligence/   -- HeuristicExtractor (rule-based, no LLM)
 rust/
   Cargo.toml      -- Workspace manifest
-  attest-core/    -- Locked invariants in Rust (normalization, hashing, types, errors, confidence, vocabulary)
-  attest-store/   -- Storage engine: append-only claim log, entity store, union-find, file persistence
-  attest-py/      -- PyO3 bindings via maturin
+  fabricdb-core/    -- Locked invariants in Rust (normalization, hashing, types, errors, confidence, vocabulary)
+  fabricdb-store/   -- Storage engine: append-only claim log, entity store, union-find, file persistence
+  fabricdb-py/      -- PyO3 bindings via maturin
 tests/
   unit/           -- Unit tests
   integration/    -- Integration tests
@@ -68,10 +68,10 @@ python scripts/generate_golden_vectors.py       # Regenerate golden vectors from
 - 1.3M claims/sec insert, sub-millisecond entity query (~12µs indexed lookups in-memory), 15us BFS
 - Rust store only persists to disk on `close()`. Snapshot does close+reopen to flush.
 
-### Build Steps for attest-py
+### Build Steps for fabricdb-py
 ```bash
-cd rust/attest-py && maturin build --release
-pip install rust/target/wheels/attest_py-*.whl --force-reinstall
+cd rust/fabricdb-py && maturin build --release
+pip install rust/target/wheels/fabricdb_py-*.whl --force-reinstall
 ```
 
 ## Test Quality
@@ -82,8 +82,8 @@ pip install rust/target/wheels/attest_py-*.whl --force-reinstall
 
 20 connectors are included: Slack, Gmail, GitHub, Linear, PagerDuty, Notion, GDocs, Google Sheets, GDrive, Airtable, HubSpot, PostgreSQL, MySQL, MSSQL, SQLite, MongoDB, Elasticsearch, S3, CSV, HTTP.
 
-Enterprise connectors (Salesforce, Jira, Confluence, Teams, ServiceNow, Zendesk, SharePoint, Box, Zoho, DSI) are available in `attestdb-enterprise`.
+Enterprise connectors (Salesforce, Jira, Confluence, Teams, ServiceNow, Zendesk, SharePoint, Box, Zoho, DSI) are available in `fabricdb-enterprise`.
 
 ## Intelligence Layer (Enterprise)
 
-LLM-powered features (curator, text extraction, chat ingestion, insight engine, vocabularies) are available separately in `attestdb-enterprise`. The `HeuristicExtractor` (rule-based extraction, no LLM) is included in the open-source package.
+LLM-powered features (curator, text extraction, chat ingestion, insight engine, vocabularies) are available separately in `fabricdb-enterprise`. The `HeuristicExtractor` (rule-based extraction, no LLM) is included in the open-source package.

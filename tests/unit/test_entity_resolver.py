@@ -4,8 +4,8 @@ import logging
 
 import pytest
 
-from attestdb.core.types import EntitySummary
-from attestdb.infrastructure.entity_resolver import EntityResolver
+from fabricdb.core.types import EntitySummary
+from fabricdb.infrastructure.entity_resolver import EntityResolver
 
 logging.disable(logging.WARNING)
 

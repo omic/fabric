@@ -4,19 +4,19 @@ import time
 
 import pytest
 
-from attestdb import AttestDB
-from attestdb.core.types import AutodidactStatus, ClaimInput, CycleReport
+from fabricdb import FabricDB
+from fabricdb.core.types import AutodidactStatus, ClaimInput, CycleReport
 
 
 @pytest.fixture
 def db():
-    """Create an in-memory AttestDB for testing."""
-    _db = AttestDB(":memory:", embedding_dim=None)
+    """Create an in-memory FabricDB for testing."""
+    _db = FabricDB(":memory:", embedding_dim=None)
     yield _db
     _db.close()
 
 
-def _seed_single_source_entity(db: AttestDB, entity_id: str = "test_entity") -> None:
+def _seed_single_source_entity(db: FabricDB, entity_id: str = "test_entity") -> None:
     """Seed an entity with claims from only one source so it shows up as a blindspot."""
     claims = []
     for i in range(5):
@@ -423,7 +423,7 @@ class TestCostEstimate:
 class TestCloseStopsDaemon:
     def test_close_stops_autodidact(self):
         """db.close() stops the autodidact daemon cleanly."""
-        db = AttestDB(":memory:", embedding_dim=None)
+        db = FabricDB(":memory:", embedding_dim=None)
         db.enable_autodidact(interval=999999, sources="none")
         assert db.autodidact_status().enabled is True
         db.close()

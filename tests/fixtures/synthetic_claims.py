@@ -6,7 +6,7 @@ import random
 
 import numpy as np
 
-from attestdb.core.types import ClaimInput
+from fabricdb.core.types import ClaimInput
 
 
 def _ts(offset: int) -> int:

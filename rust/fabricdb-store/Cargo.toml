@@ -1,0 +1,27 @@
+[package]
+name = "fabricdb-store"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+rust-version = "1.89"
+description = "Storage engine for Fabric: append-only claim log, indexes, persistence"
+
+[dependencies]
+fabricdb-core = { path = "../fabricdb-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bincode = "1"
+crc32fast = "1"
+fs2 = "0.4"
+log = "0.4"
+heed = "0.20"
+rand = "0.8"
+zstd = "0.13"
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+tempfile = "3.27.0"
+
+[[bench]]
+name = "store_bench"
+harness = false

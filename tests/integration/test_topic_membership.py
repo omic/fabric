@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from attestdb.core.types import ClaimInput
+from fabricdb.core.types import ClaimInput
 
 
 @pytest.fixture

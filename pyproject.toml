@@ -1,6 +1,6 @@
 [project]
-name = "attestdb"
-version = "0.2.2"
+name = "fabricdb"
+version = "0.3.1"
 description = "Embedded claim database with provenance, confidence and retraction"
 readme = "README.md"
 license = "Apache-2.0"
@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 dependencies = [
-    "attest-py>=0.2.2",
+    "fabricdb-py>=0.3.1",
     "usearch>=2.9",
     "numpy>=1.24",
     "jsonschema>=4.20",
@@ -51,28 +51,27 @@ otel = [
     "opentelemetry-api>=1.20",
 ]
 all = [
-    "attestdb[llm,mcp,otel]",
+    "fabricdb[llm,mcp,otel]",
 ]
 
 [project.urls]
 Homepage = "https://attestdb.com"
 Documentation = "https://attestdb.com/quickstart.html"
-Repository = "https://github.com/omic/attest"
+Repository = "https://github.com/omic/fabric"
 
 [project.scripts]
-attestdb = "attestdb.__main__:main"
-attest = "attestdb.__main__:main"
-attest-mcp = "attestdb.mcp_install:main"
-attest-mcp-http = "attestdb.mcp_server_http:main"
-attest-brain = "attestdb.brain:_cli_main"
-attest-manager = "attestdb.manager:_cli_main"
+fabricdb = "fabricdb.__main__:main"
+fabricdb-mcp = "fabricdb.mcp_install:main"
+fabricdb-mcp-http = "fabricdb.mcp_server_http:main"
+fabricdb-brain = "fabricdb.brain:_cli_main"
+fabricdb-manager = "fabricdb.manager:_cli_main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["attestdb"]
+packages = ["fabricdb"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -94,7 +93,7 @@ warn_unused_configs = true
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "/attestdb",
+    "/fabricdb",
     "/README.md",
     "/CHANGELOG.md",
     "/RELEASE_POLICY.md",
@@ -106,6 +105,7 @@ include = [
     "/tests/integration/test_swarm_reference.py",
     "/tests/integration/test_autofunnel_reference.py",
     "/tests/unit/test_autocompany_setup.py",
+    "/tests/unit/test_autocompany_kit.py",
     "/skills",
     "/examples",
     "/docs",

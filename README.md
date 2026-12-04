@@ -1,4 +1,4 @@
-# AttestDB
+# FabricDB
 
 An embedded database for claims with sources, confidence scores and timestamps.
 The Python API uses a Rust storage engine backed by LMDB.
@@ -9,6 +9,10 @@ This is the **0.2.2 release candidate**. Brain features below require this
 candidate; they are not a claim about older published packages.
 
 ## Start with AutoCompany
+
+The shared setup kit is also included in the Python package. Export it for your
+client with `python -m fabricdb.onboarding --zip autocompany-setup.zip`.
+Enterprise uses this same versioned kit with a separate operating reference.
 
 Give your existing Dot, Claude Code, Codex or other capable client this prompt:
 
@@ -26,14 +30,14 @@ Choose a Fabric reference implementation:
 | Priority | Fabric reference implementation | Purpose | Readiness |
 | --- | --- | --- | --- |
 | 1 | [Agent Memory Fabric](#agent-memory-fabric) (Brain) | Persistent findings, failed approaches and session outcomes | Tested release candidate |
-| 2 | [Software Engineering Fabric](#software-engineering-fabric) (Attest Swarm) | One synthetic builder, real tests, Brain memory and replay | Runnable offline example |
+| 2 | [Software Engineering Fabric](#software-engineering-fabric) (Fabric Swarm) | One synthetic builder, real tests, Brain memory and replay | Runnable offline example |
 | 3 | [Compliance Fabric](#compliance-fabric) | Find uncovered obligations; reopen gaps after evidence withdrawal | Runnable synthetic example |
 | 4 | [Sales and Marketing Fabric](#sales-and-marketing-fabric) (AutoFunnel) | Sourced account briefs, drafts and approval-gated local staging | Runnable offline example |
 | Later | [Research Fabric](docs/reference-architectures.md#proposed-portfolio) | Investigate unanswered questions and conflicting sources | Proposed |
 | Later | [Support and Incident Fabric](docs/reference-architectures.md#proposed-portfolio) | Track diagnostic evidence and verified resolutions | Proposed |
 | Later | [Supplier Assurance Fabric](docs/reference-architectures.md#proposed-portfolio) | Review missing or stale supplier evidence | Proposed |
 
-A Fabric names the application domain; Brain, Attest Swarm and AutoFunnel name
+A Fabric names the application domain; Brain, Fabric Swarm and AutoFunnel name
 the corresponding implementations.
 
 See the [architecture and delivery plan](docs/reference-architectures.md) for
@@ -41,13 +45,13 @@ boundaries, acceptance gates and what each label means. The planned references
 are not included applications or supported hosted services.
 
 ```bash
-pip install attestdb
+pip install fabricdb
 ```
 
 ```python
-from attestdb import AttestDB
+from fabricdb import FabricDB
 
-db = AttestDB("example.attest", embedding_dim=None)
+db = FabricDB("example.attest", embedding_dim=None)
 try:
     db.ingest(
         subject=("service-a", "service"),
@@ -71,15 +75,15 @@ Brain is the local agent-memory implementation.
 Install the MCP extra, then configure your coding client:
 
 ```bash
-pip install 'attestdb[mcp]'
+pip install 'fabricdb[mcp]'
 attest brain install --tool claude
 # Or: attest brain install --tool codex
 ```
 
 Restart the client. Ask it to call
-`attest_learned("auth.py", "Check session expiry before accepting a token", "tip")`,
-then `attest_check_file("auth.py")`. Findings remain after the MCP server restarts.
-`attest_negative_result`, `attest_get_prior_approaches` and `attest_session_end`
+`fabric_learned("auth.py", "Check session expiry before accepting a token", "tip")`,
+then `fabric_check_file("auth.py")`. Findings remain after the MCP server restarts.
+`fabric_negative_result`, `fabric_get_prior_approaches` and `fabric_session_end`
 store failed approaches, recall topics and record reported outcomes.
 
 Storage is local and requires no model API key. Topic recall is lexical; file
@@ -89,9 +93,9 @@ semantic recall, and preserves other client settings.
 
 ## Software Engineering Fabric
 
-Attest Swarm is represented here by an offline synthetic example.
+Fabric Swarm is represented here by an offline synthetic example.
 
-From a source checkout with the candidate AttestDB package installed:
+From a source checkout with the candidate FabricDB package installed:
 
 ```bash
 python examples/swarm_reference.py --run-dir /tmp/attest-swarm-demo --db /tmp/swarm-memory.attest
@@ -107,7 +111,7 @@ This example makes no model calls. See the [walkthrough and limits](docs/swarm-r
 
 AutoFunnel is represented here by an offline synthetic example.
 
-From a source checkout with the candidate AttestDB package installed:
+From a source checkout with the candidate FabricDB package installed:
 
 ```bash
 python examples/autofunnel_reference.py
@@ -123,7 +127,7 @@ No messages are sent and no model calls are made. See the
 
 The current implementation is a synthetic evidence-coverage example.
 
-From a source checkout with AttestDB installed:
+From a source checkout with FabricDB installed:
 
 ```bash
 python examples/compliance_evidence.py
@@ -141,7 +145,7 @@ For a source checkout, run the Python tests with `pytest tests/` and the storage
 engine tests with `cargo test --manifest-path rust/Cargo.toml --all`.
 
 Python 3.11 and 3.12 are the release test targets. If a matching native wheel is
-unavailable, building `attest-py` from source requires a Rust toolchain.
+unavailable, building `fabricdb-py` from source requires a Rust toolchain.
 
 CI and release validation run on private runners. See [release validation](RELEASE_POLICY.md).
 

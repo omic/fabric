@@ -4,9 +4,9 @@ import time
 
 import pytest
 
-from attestdb.core.types import ClaimInput
-from attestdb.infrastructure.ingestion import IngestionPipeline
-from attestdb.infrastructure.query_engine import QueryEngine
+from fabricdb.core.types import ClaimInput
+from fabricdb.infrastructure.ingestion import IngestionPipeline
+from fabricdb.infrastructure.query_engine import QueryEngine
 
 
 @pytest.fixture(params=["interacts", "interacts_with"])

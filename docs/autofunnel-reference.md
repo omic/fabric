@@ -5,13 +5,13 @@
 A synthetic account brief demonstrates how missing evidence becomes an
 investigation task, sourced facts become a draft, and human review gates local
 staging. This example is written independently of the private AutoFunnel app. It
-uses the public AttestDB API, invented account/product facts and `.invalid`
+uses the public FabricDB API, invented account/product facts and `.invalid`
 recipients. There are no model calls, subscriptions, API credentials or network
 integrations. Provider cost is zero.
 
 ## Run from a source checkout
 
-With the matching candidate AttestDB package installed:
+With the matching candidate FabricDB package installed:
 
 ```bash
 python examples/autofunnel_reference.py

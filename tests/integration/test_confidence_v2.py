@@ -1,6 +1,6 @@
 """Integration tests for Tier 2 confidence in ContextFrame assembly."""
 
-from attestdb.core.confidence import count_independent_sources
+from fabricdb.core.confidence import count_independent_sources
 
 
 def test_corroborated_claim_higher_confidence(make_db):

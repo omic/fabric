@@ -1,20 +1,20 @@
-# Attest: API Specification
+# Fabric: API Specification
 
 This is the shared contract between the infrastructure and intelligence layers. Both engineers build against these interfaces from day 1. Implemented on the Rust engine (LMDB via heed).
 
 ## Database Lifecycle
 
 ```python
-import attestdb
+import fabricdb
 
 # Zero-config: works immediately with built-in vocabulary
-db = attestdb.open("./my_evidence.db")
+db = fabricdb.open("./my_evidence.db")
 
 # Or configure single embedding space
-db = attestdb.open("./bio.db", embedding_dim=768)
+db = fabricdb.open("./bio.db", embedding_dim=768)
 
 # Or strict mode with registered vocabularies
-db = attestdb.open("./strict.db", strict=True)
+db = fabricdb.open("./strict.db", strict=True)
 
 # Optional: register domain vocabulary (not required for basic use)
 db.register_vocabulary("bio", {
@@ -286,7 +286,7 @@ stats = db.stats()
 
 ## Curator Interface
 
-The curator is an application-layer process. It interacts with Attest through the same API, plus a few curator-specific patterns:
+The curator is an application-layer process. It interacts with Fabric through the same API, plus a few curator-specific patterns:
 
 ```python
 # Configure curator (heuristic or LLM-powered)
@@ -309,8 +309,8 @@ bridges = db.find_bridges(entity_type="protein", min_claims=2, top_k=50)
 # Returns: list[BridgePrediction] { entity_a, entity_b, similarity, explanation }
 
 # Vocabulary-driven gap identification
-from attestdb.intelligence.insight_engine import build_expected_patterns  # enterprise package
-from attestdb.intelligence.bio_vocabulary import PREDICATE_CONSTRAINTS    # enterprise package
+from fabricdb.intelligence.insight_engine import build_expected_patterns  # enterprise package
+from fabricdb.intelligence.bio_vocabulary import PREDICATE_CONSTRAINTS    # enterprise package
 patterns = build_expected_patterns(PREDICATE_CONSTRAINTS)
 gaps = db.find_gaps(patterns, entity_type="gene", min_claims=1)
 # Returns: list[GapResult] { entity_id, entity_type, missing_predicate_types, explanation }
@@ -531,7 +531,7 @@ conn = db.connect("slack", token="xoxb-...", save=True)
 result = conn.run(db)
 
 # Direct construction
-from attestdb import SlackConnector  # requires enterprise package
+from fabricdb import SlackConnector  # requires enterprise package
 conn = SlackConnector(token="xoxb-...")
 result = conn.run(db)
 
@@ -557,7 +557,7 @@ Chat connectors (Slack, Teams) → `ingest_chat()`. Text connectors (Gmail, GDoc
 
 ```python
 db.snapshot("./backup.attest")
-restored = attestdb.restore("./backup.attest")
+restored = fabricdb.restore("./backup.attest")
 ```
 
 ## Autodidact (Self-Learning Daemon)
@@ -638,15 +638,15 @@ health = db.source_health()
 ## Error Types
 
 ```python
-class AttestError(Exception): pass
-class ProvenanceError(AttestError): pass       # missing or invalid provenance
-class VocabularyError(AttestError): pass       # unknown entity/predicate/source type
-class SchemaValidationError(AttestError): pass # payload doesn't match registered schema
-class PredicateConstraintError(AttestError): pass  # subject/object types don't match predicate
-class DuplicateClaimError(AttestError): pass   # content-addressed ID already exists
-class CircularProvenanceError(AttestError): pass  # provenance chain contains cycles
-class DimensionalityError(AttestError): pass   # embedding dim doesn't match db config
-class QueryBudgetExceeded(AttestError): pass   # query hit max_claims or max_tokens limit
+class FabricError(Exception): pass
+class ProvenanceError(FabricError): pass       # missing or invalid provenance
+class VocabularyError(FabricError): pass       # unknown entity/predicate/source type
+class SchemaValidationError(FabricError): pass # payload doesn't match registered schema
+class PredicateConstraintError(FabricError): pass  # subject/object types don't match predicate
+class DuplicateClaimError(FabricError): pass   # content-addressed ID already exists
+class CircularProvenanceError(FabricError): pass  # provenance chain contains cycles
+class DimensionalityError(FabricError): pass   # embedding dim doesn't match db config
+class QueryBudgetExceeded(FabricError): pass   # query hit max_claims or max_tokens limit
 ```
 
 ## Implementation Summary

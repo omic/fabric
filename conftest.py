@@ -35,7 +35,7 @@ def make_store(tmp_path):
     stores = []
 
     def _make(name=None):
-        from attest_rust import RustStore
+        from fabricdb_rust import RustStore
         path = str(tmp_path / (name or "test.attest"))
         store = RustStore(path)
         stores.append(store)
@@ -52,7 +52,7 @@ def make_store(tmp_path):
 
 @pytest.fixture
 def make_db(tmp_path):
-    """Factory fixture: returns a function that creates AttestDB.
+    """Factory fixture: returns a function that creates FabricDB.
 
     Usage:
         db = make_db()
@@ -61,9 +61,9 @@ def make_db(tmp_path):
     dbs = []
 
     def _make(name="test", embedding_dim=768, strict=False):
-        from attestdb.infrastructure.attest_db import AttestDB
+        from fabricdb.infrastructure.fabric_db import FabricDB
         path = str(tmp_path / name)
-        db = AttestDB(path, embedding_dim=embedding_dim, strict=strict)
+        db = FabricDB(path, embedding_dim=embedding_dim, strict=strict)
         dbs.append(db)
         return db
 

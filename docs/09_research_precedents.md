@@ -1,4 +1,4 @@
-# Attest: Research Precedents & Lessons
+# Fabric: Research Precedents & Lessons
 
 Three items on the watchlist. Each has direct precedents we can learn from.
 
@@ -19,9 +19,9 @@ GraphRAG is the closest production system to what we're building for topology. I
 - Dynamic community selection (Nov 2024 update) traverses the hierarchy top-down, pruning irrelevant branches — directly analogous to our TopicContextFrame assembly
 
 **What they got wrong (our opportunity):**
-- GraphRAG communities are **static snapshots** — rebuild the entire index to update. Attest's topics should be incrementally updated as claims arrive
-- No provenance. GraphRAG communities have LLM-generated summaries but no chain back to source evidence. An Attest topic knows exactly which claims, from which sources, with what confidence, constitute its knowledge
-- No confidence or contradiction awareness. GraphRAG treats all extracted triples equally. Attest's topics inherit confidence distributions from their constituent claims
+- GraphRAG communities are **static snapshots** — rebuild the entire index to update. Fabric's topics should be incrementally updated as claims arrive
+- No provenance. GraphRAG communities have LLM-generated summaries but no chain back to source evidence. An Fabric topic knows exactly which claims, from which sources, with what confidence, constitute its knowledge
+- No confidence or contradiction awareness. GraphRAG treats all extracted triples equally. Fabric's topics inherit confidence distributions from their constituent claims
 - No cross-domain bridge detection. GraphRAG identifies communities but doesn't analyze the boundaries between them or identify structural gaps
 - Mutually exclusive communities — each entity belongs to exactly one community. Real knowledge has overlapping domain membership. We need overlapping communities, which means **Leiden with the Constant Potts Model (CPM)** quality function instead of modularity, or a separate overlapping community detection step
 
@@ -33,7 +33,7 @@ GraphRAG is the closest production system to what we're building for topology. I
 - Microsoft GraphRAG paper: "From Local to Global: A Graph RAG Approach to Query-Focused Summarization." 2024
 - Microsoft blog on dynamic community selection (Nov 2024) — their approach to navigating hierarchical communities at query time is directly relevant to our TopicContextFrame
 
-**Design decision for Attest:** Use CPM (Constant Potts Model) quality function instead of modularity for Leiden. CPM doesn't suffer from the resolution limit that prevents detection of small communities in large graphs. This matters because in a biology graph, a small cluster of 10 proteins in a specific signaling pathway should be detectable even when the graph has millions of entities. GraphRAG uses modularity and misses these.
+**Design decision for Fabric:** Use CPM (Constant Potts Model) quality function instead of modularity for Leiden. CPM doesn't suffer from the resolution limit that prevents detection of small communities in large graphs. This matters because in a biology graph, a small cluster of 10 proteins in a specific signaling pathway should be detectable even when the graph has millions of entities. GraphRAG uses modularity and misses these.
 
 ### Scaling Concern Resolution
 
@@ -57,7 +57,7 @@ DARPA spent $7.6M+ on exactly this problem: can automated tools reliably extract
 - Prediction markets (groups of human experts) were better than individual experts at scoring claim reproducibility
 - The key insight: confidence should be a **spectrum**, not binary. Their "confidence score" ranged continuously, which is exactly our Tier 1-3 system
 
-**Lesson for Attest:** Our curator already has the right architecture (LLM triage with structured output). But DARPA SCORE showed that the extraction step and the scoring step should be **independent** — don't let the same system that extracts claims also judge their confidence. Our separation of text extraction → curator triage → confidence computation follows this principle correctly.
+**Lesson for Fabric:** Our curator already has the right architecture (LLM triage with structured output). But DARPA SCORE showed that the extraction step and the scoring step should be **independent** — don't let the same system that extracts claims also judge their confidence. Our separation of text extraction → curator triage → confidence computation follows this principle correctly.
 
 ### The Precedent: LLM-Driven Knowledge Graph Construction (2024-2025)
 
@@ -80,7 +80,7 @@ The research literature on LLM triple extraction has exploded. Key findings:
 
 **KGGEN (Mo et al., 2025):** Decomposed extraction into two sequential LLM calls — first entity detection, then relation generation — to reduce error propagation. Our text pipeline should follow this two-step pattern rather than asking for complete triples in a single pass.
 
-**Design decision for Attest:** Text extraction should use a two-step pipeline (entities first, then relations), with vocabulary-constrained prompts. Expected accuracy: 75-85% F1 on in-domain text. The 15-25% error rate is acceptable because (a) the curator provides a second filter, (b) text-extracted claims carry explicit provenance marking, and (c) confidence scores for `document_extraction` source type start at 0.60, not 0.85.
+**Design decision for Fabric:** Text extraction should use a two-step pipeline (entities first, then relations), with vocabulary-constrained prompts. Expected accuracy: 75-85% F1 on in-domain text. The 15-25% error rate is acceptable because (a) the curator provides a second filter, (b) text-extracted claims carry explicit provenance marking, and (c) confidence scores for `document_extraction` source type start at 0.60, not 0.85.
 
 ---
 
@@ -92,21 +92,21 @@ The research literature on LLM triple extraction has exploded. Key findings:
 
 A rich body of research on federated KG learning, starting with FedE (Chen et al., 2021) and evolving through FedEC, FedLU, FedR, and OFKGE.
 
-**Core problem they solve:** Multiple organizations have local knowledge graphs. They want to share information to improve completion (filling in missing edges) without exposing raw data. Sound familiar? It's exactly Attest's future federated scenario.
+**Core problem they solve:** Multiple organizations have local knowledge graphs. They want to share information to improve completion (filling in missing edges) without exposing raw data. Sound familiar? It's exactly Fabric's future federated scenario.
 
 **What works:**
 - **Entity alignment tables** — a shared mapping of which entities correspond across organizations. Our `external_ids` and `same_as` mechanism are exactly this. The research validates that alignment must be maintained separately from the data itself
-- **One-shot federation** (OFKGE, 2025) — instead of iterative communication, each organization trains locally and shares model parameters once. For Attest, this translates to: share embeddings and topic summaries rather than raw claims. An organization can share "our neurodegeneration topic has 142 entities and connects to lipid metabolism through these 3 connector entities" without exposing proprietary claims
-- **Privacy via embedding sharing** — share entity embeddings rather than raw triples. FedR (2022) showed that sharing relation embeddings instead of entity embeddings reduces privacy leakage. For Attest, this means the commercial intelligence layer could offer: "share your topic-level embeddings and community summaries, not your claims"
+- **One-shot federation** (OFKGE, 2025) — instead of iterative communication, each organization trains locally and shares model parameters once. For Fabric, this translates to: share embeddings and topic summaries rather than raw claims. An organization can share "our neurodegeneration topic has 142 entities and connects to lipid metabolism through these 3 connector entities" without exposing proprietary claims
+- **Privacy via embedding sharing** — share entity embeddings rather than raw triples. FedR (2022) showed that sharing relation embeddings instead of entity embeddings reduces privacy leakage. For Fabric, this means the commercial intelligence layer could offer: "share your topic-level embeddings and community summaries, not your claims"
 
 **What failed:**
 - Multi-round federated learning is expensive and leaks privacy (FedE sends ~1.35B parameters over multiple rounds)
 - Aggregation strategies that ignore semantic diversity produce poor results
 - Entity embedding sharing enables inference attacks (FedR, 2022 — "known entity embedding can be used to infer whether a specific relation between two entities exists")
 
-**The Federated Virtual Knowledge Graph approach (FVKG, 2025):** Each organization maintains its own graph with its own vocabulary. A semantic layer translates between them using ontology mappings. Queries are distributed to relevant organizations, results are integrated. This maps well to Attest's vocabulary registration system — each organization registers its own vocabulary, and a federation layer maps between them.
+**The Federated Virtual Knowledge Graph approach (FVKG, 2025):** Each organization maintains its own graph with its own vocabulary. A semantic layer translates between them using ontology mappings. Queries are distributed to relevant organizations, results are integrated. This maps well to Fabric's vocabulary registration system — each organization registers its own vocabulary, and a federation layer maps between them.
 
-**Lesson for Attest:** The `organization` field on ProvenanceChain is necessary but not sufficient. Phase 3 also needs:
+**Lesson for Fabric:** The `organization` field on ProvenanceChain is necessary but not sufficient. Phase 3 also needs:
 1. **Topic-level sharing** — share TopicNode summaries and cross-domain connectors without exposing claims
 2. **Embedding-level sharing** — share named vector space embeddings for entity alignment across organizations
 3. **Vocabulary mapping** — a registry of vocabulary equivalences across organizations (our vocabulary registration system already supports namespacing)
@@ -126,10 +126,10 @@ A rich body of research on federated KG learning, starting with FedE (Chen et al
 
 ### Additional Architectural Insight from the Research
 
-One pattern appears across all three areas: **the thing that makes Attest different (structural provenance on every claim) is also what makes each of these problems more tractable.** 
+One pattern appears across all three areas: **the thing that makes Fabric different (structural provenance on every claim) is also what makes each of these problems more tractable.** 
 
-- GraphRAG's community summaries are opaque LLM outputs. Attest's topic summaries can trace to specific claims with known confidence — making them auditable and correctable.
-- LLM triple extraction is notoriously hallucinatory. Attest's vocabulary constraints + curator + explicit `document_extraction` provenance type creates a triple-layered defense that no existing system has.
-- Federated KG sharing leaks privacy through embeddings. Attest's provenance chain means you can share topic-level summaries with provenance metadata (source types, confidence distributions) without sharing the actual claims — a more information-rich yet privacy-preserving approach than raw embedding sharing.
+- GraphRAG's community summaries are opaque LLM outputs. Fabric's topic summaries can trace to specific claims with known confidence — making them auditable and correctable.
+- LLM triple extraction is notoriously hallucinatory. Fabric's vocabulary constraints + curator + explicit `document_extraction` provenance type creates a triple-layered defense that no existing system has.
+- Federated KG sharing leaks privacy through embeddings. Fabric's provenance chain means you can share topic-level summaries with provenance metadata (source types, confidence distributions) without sharing the actual claims — a more information-rich yet privacy-preserving approach than raw embedding sharing.
 
 The claim-native architecture isn't just a storage optimization. It's the primitive that makes topology, text ingestion, and federation work better than in any existing system. The research validates this wasn't just a good idea — it's the structurally correct design choice.
