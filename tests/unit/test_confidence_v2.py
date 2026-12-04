@@ -2,7 +2,7 @@
 
 import time
 
-from attestdb.core.confidence import (
+from fabricdb.core.confidence import (
     corroboration_boost,
     count_independent_sources,
     recency_factor,
@@ -14,7 +14,7 @@ from attestdb.core.confidence import (
     _normalize_url,
     _count_by_provenance_overlap,
 )
-from attestdb.core.types import Claim, EntityRef, PredicateRef, Payload, Provenance
+from fabricdb.core.types import Claim, EntityRef, PredicateRef, Payload, Provenance
 
 
 def _make_claim(source_id, source_type="experimental", chain=None, timestamp=None,

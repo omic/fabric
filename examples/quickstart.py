@@ -1,12 +1,12 @@
 """Attest quickstart — core engine features (no enterprise dependencies)."""
 
-from attestdb.infrastructure.attest_db import AttestDB
-from attestdb.core.types import ClaimInput
+from fabricdb.infrastructure.fabric_db import FabricDB
+from fabricdb.core.types import ClaimInput
 
 
 def main():
     # 1. Create a database
-    db = AttestDB(":memory:", embedding_dim=None)
+    db = FabricDB(":memory:", embedding_dim=None)
 
     # 2. Ingest claims with provenance
     claims = [

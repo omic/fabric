@@ -1,7 +1,7 @@
 # Fabric reference implementations
 
 Each Fabric reference implementation demonstrates an application domain on the
-public claim engine. Brain, Attest Swarm and AutoFunnel identify the corresponding
+public claim engine. Brain, Fabric Swarm and AutoFunnel identify the corresponding
 implementations. Each reference must demonstrate
 an uncertainty, the evidence needed to investigate it, an evidence update, and
 the resulting change in what the application reports. A diagram is not a support
@@ -11,7 +11,7 @@ commitment. Readiness below refers to this source branch, not an available hoste
 | --- | --- | --- |
 | Agent Memory Fabric (Brain) | Candidate MCP memory tools and client configuration | Independent review and release; installed-wheel tests have passed on private CI |
 | Compliance Fabric | Synthetic runnable evidence-link example | Tested collection freshness, evidence review and coverage boundaries before a larger reference |
-| Software Engineering Fabric (Attest Swarm) | Offline synthetic workflow with real tests, memory and replay | Provider adapter review and a separately budgeted single-agent comparison before live support |
+| Software Engineering Fabric (Fabric Swarm) | Offline synthetic workflow with real tests, memory and replay | Provider adapter review and a separately budgeted single-agent comparison before live support |
 | Sales and Marketing Fabric (AutoFunnel) | Synthetic brief, cited draft, approval checks and local outbox | Authenticated review, current permission sources and delivery-adapter review before any external delivery |
 
 ## Proposed portfolio
@@ -21,7 +21,7 @@ These are delivery priorities, not promises of supported services.
 | Order | Fabric reference implementation | Purpose | Scope |
 | --- | --- | --- | --- |
 | 1 | Agent Memory Fabric (Brain) | Persistent findings and prior approaches for existing agents | Public candidate |
-| 2 | Software Engineering Fabric (Attest Swarm) | Bounded coding, deterministic checks and recorded outcomes | Offline synthetic example |
+| 2 | Software Engineering Fabric (Fabric Swarm) | Bounded coding, deterministic checks and recorded outcomes | Offline synthetic example |
 | 3 | Compliance Fabric | Investigate missing or withdrawn obligation evidence | Synthetic coverage example |
 | 4 | Sales and Marketing Fabric (AutoFunnel) | Sourced account briefs and approved outreach drafts | Offline synthetic example |
 | Later | Research Fabric | Investigate unanswered questions and conflicting sources | Proposed |
@@ -34,7 +34,7 @@ These are delivery priorities, not promises of supported services.
 flowchart LR
     U[Uncertainty or missing evidence] --> I[Investigation or human review]
     I --> E[Evidence with source and time]
-    E --> C[Claim recorded in AttestDB]
+    E --> C[Claim recorded in FabricDB]
     C --> R[Recompute application result]
     R --> U
 ```
@@ -51,7 +51,7 @@ Implementation: **Brain**, local memory for existing agent clients.
 ```mermaid
 flowchart LR
     C[Claude Code or Codex] -->|MCP over stdio| M[Public memory tools]
-    M --> D[(Local AttestDB)]
+    M --> D[(Local FabricDB)]
     C -->|User's separately authorized session| P[Model provider]
 ```
 
@@ -89,7 +89,7 @@ need their own public/private decision and tests; they are not implied by this d
 
 ## Software Engineering Fabric
 
-Implementation: **Attest Swarm**, bounded coding with recorded evidence.
+Implementation: **Fabric Swarm**, bounded coding with recorded evidence.
 
 ```mermaid
 flowchart LR
@@ -98,7 +98,7 @@ flowchart LR
     V -->|Unresolved or high-risk| R[Optional independent reviewer]
     V --> J[Outcome and replay record]
     R --> J
-    J --> D[(AttestDB memory)]
+    J --> D[(FabricDB memory)]
 ```
 
 The [offline walkthrough](swarm-reference.md) runs one deterministic synthetic

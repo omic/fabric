@@ -23,8 +23,8 @@ import math
 import random
 from dataclasses import dataclass, field
 
-from attestdb.core.types import ClaimInput
-from attestdb.core.vocabulary import (
+from fabricdb.core.types import ClaimInput
+from fabricdb.core.vocabulary import (
     BUILT_IN_SOURCE_TYPES,
     CAUSAL_PREDICATES,
     OPPOSITE_PREDICATES,
@@ -377,13 +377,13 @@ def generate_db(
     spec: GraphSpec | None = None,
     db_path: str = ":memory:",
     embedding_dim: int | None = None,
-) -> "AttestDB":
-    """Generate claims and ingest them into a new AttestDB.
+) -> "FabricDB":
+    """Generate claims and ingest them into a new FabricDB.
 
     Handles provenance chain resolution: chain claims are ingested
     sequentially so each hop can reference the previous claim's ID.
     """
-    from attestdb.infrastructure.attest_db import AttestDB
+    from fabricdb.infrastructure.fabric_db import FabricDB
 
     if spec is None:
         spec = GraphSpec()
@@ -399,7 +399,7 @@ def generate_db(
         else:
             bulk_claims.append(c)
 
-    db = AttestDB(db_path, embedding_dim=embedding_dim)
+    db = FabricDB(db_path, embedding_dim=embedding_dim)
 
     # Bulk ingest the non-chain claims
     if bulk_claims:

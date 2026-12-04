@@ -1,4 +1,4 @@
-"""End-to-end user journey test — exercises AttestDB features through
+"""End-to-end user journey test — exercises FabricDB features through
 the public API exactly as a real user would.
 
 Only tests that are NOT covered by dedicated test files live here.
@@ -16,13 +16,13 @@ import time
 
 import pytest
 
-from attestdb.infrastructure.attest_db import AttestDB
+from fabricdb.infrastructure.fabric_db import FabricDB
 
 
 @pytest.fixture()
 def db(tmp_path):
     """Fresh database — no embeddings (fast)."""
-    _db = AttestDB(str(tmp_path / "journey"), embedding_dim=None)
+    _db = FabricDB(str(tmp_path / "journey"), embedding_dim=None)
     yield _db
     _db.close()
 
@@ -30,7 +30,7 @@ def db(tmp_path):
 @pytest.fixture()
 def db_with_embeddings(tmp_path):
     """Fresh database with embedding index enabled (dim=8)."""
-    _db = AttestDB(str(tmp_path / "emb_journey"), embedding_dim=8)
+    _db = FabricDB(str(tmp_path / "emb_journey"), embedding_dim=8)
     yield _db
     _db.close()
 
@@ -231,8 +231,8 @@ class TestClaimsFiltering:
         assert len(high_conf) >= 1
 
     def test_claims_by_content_id(self, db):
-        from attestdb.core.hashing import compute_content_id
-        from attestdb.core.normalization import normalize_entity_id
+        from fabricdb.core.hashing import compute_content_id
+        from fabricdb.core.normalization import normalize_entity_id
 
         db.ingest(
             subject=("A", "entity"),
@@ -240,7 +240,7 @@ class TestClaimsFiltering:
             object=("B", "entity"),
             provenance={"source_type": "observation", "source_id": "s1"},
         )
-        from attestdb.core.vocabulary import normalize_predicate
+        from fabricdb.core.vocabulary import normalize_predicate
         content_id = compute_content_id(
             normalize_entity_id("A"), normalize_predicate("relates_to"), normalize_entity_id("B"),
         )
@@ -270,9 +270,9 @@ class TestExplain:
 
 class TestContextManager:
     def test_with_statement(self, tmp_path):
-        """AttestDB can be used as a context manager."""
+        """FabricDB can be used as a context manager."""
         path = str(tmp_path / "ctx")
-        with AttestDB(path, embedding_dim=None) as ctx_db:
+        with FabricDB(path, embedding_dim=None) as ctx_db:
             ctx_db.ingest(
                 subject=("A", "entity"),
                 predicate=("activates", "relates_to"),
@@ -281,7 +281,7 @@ class TestContextManager:
             )
             assert len(ctx_db.list_entities()) >= 2
         # After exiting, the DB should be closed (re-open to verify data persisted)
-        db2 = AttestDB(path, embedding_dim=None)
+        db2 = FabricDB(path, embedding_dim=None)
         assert len(db2.list_entities()) >= 2
         db2.close()
 

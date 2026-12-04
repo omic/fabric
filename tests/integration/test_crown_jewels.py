@@ -7,13 +7,13 @@ import time
 
 import pytest
 
-from attestdb.infrastructure.attest_db import AttestDB
+from fabricdb.infrastructure.fabric_db import FabricDB
 
 
 @pytest.fixture()
 def db(tmp_path):
     """Fresh database — no embeddings (fast)."""
-    _db = AttestDB(str(tmp_path / "crown"), embedding_dim=None)
+    _db = FabricDB(str(tmp_path / "crown"), embedding_dim=None)
     yield _db
     _db.close()
 
@@ -21,8 +21,8 @@ def db(tmp_path):
 @pytest.fixture()
 def two_dbs(tmp_path):
     """Two fresh databases for merge_report tests."""
-    db1 = AttestDB(str(tmp_path / "db1"), embedding_dim=None)
-    db2 = AttestDB(str(tmp_path / "db2"), embedding_dim=None)
+    db1 = FabricDB(str(tmp_path / "db1"), embedding_dim=None)
+    db2 = FabricDB(str(tmp_path / "db2"), embedding_dim=None)
     yield db1, db2
     db1.close()
     db2.close()
@@ -315,7 +315,7 @@ class TestSimulate:
     def test_add_claim_corroboration(self, db):
         _ingest_claim(db, "A", "activates", "B", source_id="s1")
 
-        from attestdb.core.types import ClaimInput
+        from fabricdb.core.types import ClaimInput
         new_claim = ClaimInput(
             subject=("A", "entity"),
             predicate=("activates", "relates_to"),
@@ -330,7 +330,7 @@ class TestSimulate:
     def test_add_claim_contradiction(self, db):
         _ingest_claim(db, "A", "activates", "B", source_id="s1")
 
-        from attestdb.core.types import ClaimInput
+        from fabricdb.core.types import ClaimInput
         new_claim = ClaimInput(
             subject=("A", "entity"),
             predicate=("inhibits", "relates_to"),

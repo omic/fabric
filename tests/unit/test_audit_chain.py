@@ -4,13 +4,13 @@ import json
 
 import pytest
 
-from attestdb.core.hashing import compute_chain_hash
-from attestdb.infrastructure.attest_db import AttestDB
+from fabricdb.core.hashing import compute_chain_hash
+from fabricdb.infrastructure.fabric_db import FabricDB
 
 
 @pytest.fixture()
 def db(tmp_path):
-    db = AttestDB(str(tmp_path / "test"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / "test"), embedding_dim=None)
     yield db
     db.close()
 
@@ -72,12 +72,12 @@ class TestAuditChain:
 
     def test_chain_persists_across_sessions(self, tmp_path):
         path = str(tmp_path / "persist_test")
-        db1 = AttestDB(path, embedding_dim=None)
+        db1 = FabricDB(path, embedding_dim=None)
         cid1 = db1.ingest(**_make_claim(source_id="s1"))
         cid2 = db1.ingest(**_make_claim(subject="C", source_id="s2"))
         db1.close()
 
-        db2 = AttestDB(path, embedding_dim=None)
+        db2 = FabricDB(path, embedding_dim=None)
         assert len(db2._chain_log) == 2
         assert db2._chain_log[0][0] == cid1
         assert db2._chain_log[1][0] == cid2
@@ -99,14 +99,14 @@ class TestAuditChain:
 
         # Restore and verify
         restore_path = str(tmp_path / "restored")
-        db2 = AttestDB.restore(snap_dir, restore_path, embedding_dim=None)
+        db2 = FabricDB.restore(snap_dir, restore_path, embedding_dim=None)
         assert len(db2._chain_log) == 2
         result = db2.verify_integrity()
         assert result["valid"] is True
         db2.close()
 
     def test_ingest_batch_appends_to_chain(self, db):
-        from attestdb.core.types import ClaimInput
+        from fabricdb.core.types import ClaimInput
 
         claims = [
             ClaimInput(

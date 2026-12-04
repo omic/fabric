@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from attestdb import AttestDB
-from attestdb.mcp_tools_learning import recall
+from fabricdb import FabricDB
+from fabricdb.mcp_tools_learning import recall
 
 PATH = Path(__file__).resolve().parents[2] / "examples/swarm_reference.py"
 SPEC = importlib.util.spec_from_file_location("swarm_reference", PATH)
@@ -35,7 +35,7 @@ def test_complete_loop_replay_and_brain_reopen(tmp_path):
         "verification_completed",
         "completed",
     ]
-    db = AttestDB(db_path, embedding_dim=None)
+    db = FabricDB(db_path, embedding_dim=None)
     try:
         records = recall(db, swarm.TASK)
         assert records[0]["claim_id"] == result["memory_claim_id"]

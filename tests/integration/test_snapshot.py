@@ -1,11 +1,11 @@
-"""Tests for AttestDB.snapshot() and AttestDB.restore()."""
+"""Tests for FabricDB.snapshot() and FabricDB.restore()."""
 
 import os
 import tempfile
 
 import pytest
 
-from attestdb import ClaimInput, AttestDB
+from fabricdb import ClaimInput, FabricDB
 
 
 def _make_claim(subj: str, pred: str, obj: str, source_id: str = "test") -> ClaimInput:
@@ -24,7 +24,7 @@ def test_snapshot_creates_files():
         db_path = os.path.join(tmpdir, "db")
         snap_dir = os.path.join(tmpdir, "snap")
 
-        db = AttestDB(db_path, embedding_dim=64)
+        db = FabricDB(db_path, embedding_dim=64)
         db.ingest(
             subject=("BRCA1", "gene"),
             predicate=("associated_with", "associated_with"),
@@ -37,7 +37,7 @@ def test_snapshot_creates_files():
         assert result == snap_dir
         assert os.path.isdir(snap_dir)
         entries = os.listdir(snap_dir)
-        assert any(e.endswith(".attest") for e in entries), f"No .attest in snapshot: {entries}"
+        assert any(e.endswith(".fab") for e in entries), f"No .fab store in snapshot: {entries}"
         db.close()
 
 
@@ -49,7 +49,7 @@ def test_restore_recovers_data():
         restore_path = os.path.join(tmpdir, "restored")
 
         # Create and populate
-        db = AttestDB(db_path, embedding_dim=64)
+        db = FabricDB(db_path, embedding_dim=64)
         db.ingest(
             subject=("BRCA1", "gene"),
             predicate=("associated_with", "associated_with"),
@@ -69,7 +69,7 @@ def test_restore_recovers_data():
         db.close()
 
         # Restore
-        db2 = AttestDB.restore(snap_dir, restore_path, embedding_dim=64)
+        db2 = FabricDB.restore(snap_dir, restore_path, embedding_dim=64)
         restored_stats = db2.stats()
 
         assert restored_stats["total_claims"] == original_stats["total_claims"]
@@ -88,7 +88,7 @@ def test_snapshot_does_not_close_db():
         db_path = os.path.join(tmpdir, "db")
         snap_dir = os.path.join(tmpdir, "snap")
 
-        db = AttestDB(db_path, embedding_dim=64)
+        db = FabricDB(db_path, embedding_dim=64)
         db.ingest(
             subject=("BRCA1", "gene"),
             predicate=("associated_with", "associated_with"),

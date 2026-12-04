@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from attestdb.core.types import (
+from fabricdb.core.types import (
     ConfidenceChange,
     ConfidenceGap,
     EvolutionReport,
@@ -20,7 +20,7 @@ from attestdb.core.types import (
     ReasoningHop,
     SourceOverlap,
 )
-from attestdb.infrastructure.attest_db import AttestDB
+from fabricdb.infrastructure.fabric_db import FabricDB
 
 
 # ---------------------------------------------------------------------------
@@ -40,7 +40,7 @@ def hypothesis_db(tmp_path):
     Sources: paper1 (0.9), review1 (0.85), weak_study (0.3)
     Temporal: t1 (early), t2 (later for prostaglandin link)
     """
-    db = AttestDB(str(tmp_path / "hypothesis_test"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / "hypothesis_test"), embedding_dim=None)
 
     t1 = int(time.time() * 1_000_000_000) - 100_000_000_000  # ~100s ago
     t2 = int(time.time() * 1_000_000_000)                     # now

@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from attestdb.core.confidence import tier1_confidence
-from attestdb.core.hashing import compute_chain_hash, compute_claim_id, compute_content_id
-from attestdb.core.normalization import normalize_entity_id
+from fabricdb.core.confidence import tier1_confidence
+from fabricdb.core.hashing import compute_chain_hash, compute_claim_id, compute_content_id
+from fabricdb.core.normalization import normalize_entity_id
 
 VECTORS_PATH = Path(__file__).parent / "golden_vectors.json"
 

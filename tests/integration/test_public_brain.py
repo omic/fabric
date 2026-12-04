@@ -10,8 +10,8 @@ import tomllib
 
 import pytest
 
-from attestdb import AttestDB, brain, mcp_install, mcp_server
-from attestdb.mcp_tools_learning import _SUBJECT_BYTES, recall, remember
+from fabricdb import FabricDB, brain, mcp_install, mcp_server
+from fabricdb.mcp_tools_learning import _SUBJECT_BYTES, recall, remember
 
 
 def test_real_mcp_protocol_remembers_across_server_restarts(tmp_path):
@@ -22,7 +22,7 @@ def test_real_mcp_protocol_remembers_across_server_restarts(tmp_path):
            if not key.endswith("_API_KEY") and not key.startswith("AWS_")}
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-I", "-m", "attestdb.mcp_server", "--db", str(tmp_path / "protocol.attest")],
+        args=["-I", "-m", "fabricdb.mcp_server", "--db", str(tmp_path / "protocol.attest")],
         env=env,
     )
 
@@ -37,24 +37,24 @@ def test_real_mcp_protocol_remembers_across_server_restarts(tmp_path):
                     assert not result.isError
                     return "\n".join(item.text for item in result.content if item.type == "text")
 
-    saved = asyncio.run(exchange("attest_learned", {
+    saved = asyncio.run(exchange("fabric_learned", {
         "subject": "protocol.py", "description": "Check session expiry", "type": "fix",
     }))
     assert "claim_id" in saved
-    recalled = asyncio.run(exchange("attest_check_file", {"path": "protocol.py"}))
+    recalled = asyncio.run(exchange("fabric_check_file", {"path": "protocol.py"}))
     assert "Check session expiry" in recalled
     assert "agent_reported" in recalled
 
 
 def test_memory_survives_reopen_and_keeps_negative_results(tmp_path):
     path = str(tmp_path / "brain.attest")
-    db = AttestDB(path, embedding_dim=None)
+    db = FabricDB(path, embedding_dim=None)
     try:
         result = remember(db, "auth.py", "Expired sessions must be rejected", "bug")
         remember(db, "auth.py", "Retrying the same expired token did not help", "negative")
     finally:
         db.close()
-    db = AttestDB(path, embedding_dim=None)
+    db = FabricDB(path, embedding_dim=None)
     try:
         records = recall(db, "auth.py")
         assert {r["kind"] for r in records} == {"bug", "negative"}
@@ -67,14 +67,14 @@ def test_memory_survives_reopen_and_keeps_negative_results(tmp_path):
 
 
 def test_default_mcp_exposes_brain_tools_and_stores_session(tmp_path):
-    db = AttestDB(str(tmp_path / "brain.attest"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / "brain.attest"), embedding_dim=None)
     mcp_server.configure(db)
     try:
-        expected = {"attest_learned", "attest_negative_result", "attest_check_file",
-                    "attest_get_prior_approaches", "attest_session_end"}
+        expected = {"fabric_learned", "fabric_negative_result", "fabric_check_file",
+                    "fabric_get_prior_approaches", "fabric_session_end"}
         assert expected <= {t.name for t in mcp_server.mcp._tool_manager.list_tools()}
-        mcp_server.attest_session_end("partial", "Investigated login", "Check expiry", ["auth.py"])
-        rows = mcp_server.attest_check_file("auth.py")
+        mcp_server.fabric_session_end("partial", "Investigated login", "Check expiry", ["auth.py"])
+        rows = mcp_server.fabric_check_file("auth.py")
         assert rows[0]["outcome"] == "partial"
         assert rows[0]["next_steps"] == "Check expiry"
     finally:
@@ -83,7 +83,7 @@ def test_default_mcp_exposes_brain_tools_and_stores_session(tmp_path):
 
 
 def test_file_recall_distinguishes_case_preserved_paths(tmp_path):
-    db = AttestDB(str(tmp_path / "case.attest"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / "case.attest"), embedding_dim=None)
     try:
         remember(db, "Auth.py", "Uppercase file finding", "tip")
         remember(db, "auth.py", "Lowercase file finding", "tip")
@@ -190,15 +190,15 @@ LONG_SUMMARY = " ".join(f"step {i}: checked the token refresh path and its retri
 
 def test_a_session_with_a_long_summary_is_stored_and_recalled(tmp_path):
     """The store keys a subject with its predicate and its source in one LMDB key of at most 511
-    bytes: a summary of about 800 characters was rejected, and attest_session_end failed."""
+    bytes: a summary of about 800 characters was rejected, and fabric_session_end failed."""
     assert len(LONG_SUMMARY) > 800
-    db = AttestDB(str(tmp_path / "long.attest"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / "long.attest"), embedding_dim=None)
     mcp_server.configure(db)
     try:
-        mcp_server.attest_session_end("success", LONG_SUMMARY, "Ship it", ["auth.py"])
+        mcp_server.fabric_session_end("success", LONG_SUMMARY, "Ship it", ["auth.py"])
 
-        by_summary = mcp_server.attest_get_prior_approaches(LONG_SUMMARY)
-        by_file = mcp_server.attest_check_file("auth.py")
+        by_summary = mcp_server.fabric_get_prior_approaches(LONG_SUMMARY)
+        by_file = mcp_server.fabric_check_file("auth.py")
 
         assert [row["subject"] for row in by_summary] == [LONG_SUMMARY]
         assert by_file[0]["description"] == LONG_SUMMARY
@@ -208,7 +208,7 @@ def test_a_session_with_a_long_summary_is_stored_and_recalled(tmp_path):
 
 
 def test_a_long_subject_is_recalled_exactly_and_by_topic(tmp_path):
-    db = AttestDB(str(tmp_path / "subject.attest"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / "subject.attest"), embedding_dim=None)
     try:
         remember(db, LONG_SUMMARY, "Retries hide the expiry bug", "bug")
         remember(db, LONG_SUMMARY + " again", "A second, distinct subject", "tip")
@@ -222,7 +222,7 @@ def test_a_long_subject_is_recalled_exactly_and_by_topic(tmp_path):
 
 
 def test_a_short_subject_keeps_the_entity_id_it_always_had(tmp_path):
-    db = AttestDB(str(tmp_path / "short.attest"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / "short.attest"), embedding_dim=None)
     try:
         remember(db, "auth.py", "Tokens expire after an hour", "warning")
 
@@ -233,7 +233,7 @@ def test_a_short_subject_keeps_the_entity_id_it_always_had(tmp_path):
 
 @pytest.mark.parametrize("length", [_SUBJECT_BYTES, _SUBJECT_BYTES + 1, 2000])
 def test_a_subject_of_any_length_around_the_limit_is_stored(tmp_path, length):
-    db = AttestDB(str(tmp_path / f"edge{length}.attest"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / f"edge{length}.attest"), embedding_dim=None)
     try:
         subject = "a" * length
         remember(db, subject, "Stored", "tip")
@@ -246,7 +246,7 @@ def test_a_subject_of_any_length_around_the_limit_is_stored(tmp_path, length):
 @pytest.mark.parametrize("subject", ["auth.py ", "  docs/guide.md", "проверка " * 34, "🔑" * 150])
 def test_a_subject_is_recalled_exactly_as_it_was_given(tmp_path, subject):
     """remember() strips a subject; the exact recall compared the unstripped topic and missed it."""
-    db = AttestDB(str(tmp_path / "exact.attest"), embedding_dim=None)
+    db = FabricDB(str(tmp_path / "exact.attest"), embedding_dim=None)
     try:
         remember(db, subject, "Found again", "tip")
 

@@ -1,4 +1,4 @@
-# Attest: Architecture
+# Fabric: Architecture
 
 > **Reading guide:** This document describes both what's built and what's designed but not yet implemented. Sections are marked: **[BUILT]** = working and tested, **[PARTIAL]** = scaffolded or partially implemented, **[DESIGNED]** = specified but not yet built. The design sections are retained because they constrain Phase 2+ implementation.
 
@@ -9,11 +9,11 @@
 3. **Types are registered, not hardcoded.** The claim schema is rigid. The vocabulary is extensible. No migration required to add domain concepts.
 4. **Append-only, never mutate.** Claims are immutable. Confidence, summaries, and the graph are mutable derived views. Time-travel and recomputation are free.
 5. **Embeddable, single binary.** No server, no infrastructure. SQLite deployment model.
-6. **Zero-config to first query.** Sensible defaults for everything. Vocabulary registration, predicate constraints, and payload schemas are power-user features, not prerequisites. `attestdb.open()` → `db.ingest()` must work with zero setup.
+6. **Zero-config to first query.** Sensible defaults for everything. Vocabulary registration, predicate constraints, and payload schemas are power-user features, not prerequisites. `fabricdb.open()` → `db.ingest()` must work with zero setup.
 
 ## The Claim Schema [BUILT]
 
-Every write to Attest is a claim. The schema is enforced by the storage engine (13 validation rules, all tested):
+Every write to Fabric is a claim. The schema is enforced by the storage engine (13 validation rules, all tested):
 
 ```
 Claim:
@@ -109,7 +109,7 @@ def compute_content_id(subject_canonical, predicate_id, object_canonical) -> str
 
 ## The Type System [BUILT]
 
-Attest sits between rigid schemas (SQL) and schemaless (MongoDB): **the claim structure is rigid, the vocabulary is extensible, and payloads are schema-validated.**
+Fabric sits between rigid schemas (SQL) and schemaless (MongoDB): **the claim structure is rigid, the vocabulary is extensible, and payloads are schema-validated.**
 
 ### Vocabulary Registration [BUILT]
 
@@ -133,7 +133,7 @@ Predicates with special engine semantics:
 
 ```python
 # This works immediately — no setup required
-db = attestdb.open("./my.db")
+db = fabricdb.open("./my.db")
 db.ingest(
     subject=("deployment_v2.3", "event"),
     predicate=("caused", "caused"),
@@ -309,7 +309,7 @@ frame, stats = db.profile(focal_entity="TREM2", depth=2, min_confidence=0.5)
 A single database can maintain multiple embedding indexes for different representation types:
 
 ```python
-db = attestdb.open("./bio.db", embeddings={
+db = fabricdb.open("./bio.db", embeddings={
     "structural": 768,    # protein structure embeddings (ESM-2)
     "functional": 256,    # GO term embeddings
     "literature": 1024    # paper text embeddings (PubMedBERT)
@@ -435,7 +435,7 @@ The graph and embedding indexes **only materialize active claims**. Working set 
 
 ## Query Interface: ContextFrames [BUILT]
 
-Attest serves consumers through structured ContextFrames — not text dumps or raw subgraphs. Entity-centric queries are built and returning 12ms latency with LLM-generated narrative summaries, topic membership, inquiry surfacing, and query profiling. Topic-centric queries depend on the full knowledge topology hierarchy (Phase 3).
+Fabric serves consumers through structured ContextFrames — not text dumps or raw subgraphs. Entity-centric queries are built and returning 12ms latency with LLM-generated narrative summaries, topic membership, inquiry surfacing, and query profiling. Topic-centric queries depend on the full knowledge topology hierarchy (Phase 3).
 
 ### Entity ContextFrame [BUILT]
 
@@ -685,11 +685,11 @@ Inquiry claims are ingested, stored, and surfaced in ContextFrames via the `open
 
 ### Versioning
 
-The Attest file format follows SQLite/DuckDB's approach to backward compatibility:
+The Fabric file format follows SQLite/DuckDB's approach to backward compatibility:
 
 ```
 File Header (first 64 bytes):
-  magic:              [u8; 8]    # b"ATTEST\0\0" — identifies an Attest file
+  magic:              [u8; 8]    # b"ATTEST\0\0" — identifies an Fabric file
   format_version:     u16        # major format version (1, 2, ...)
   min_reader_version: u16        # minimum reader version that can open this file
   embedding_config:   [u8; 32]   # named spaces + dimensionalities (serialized)
@@ -698,7 +698,7 @@ File Header (first 64 bytes):
   checksum:           u32        # header integrity check
 ```
 
-**Compatibility contract:** All Attest v1.x releases read v1 format files. Format changes that break backward compatibility increment the major version. The `min_reader_version` field allows forward compatibility — a v1.3 file can declare it needs at least a v1.2 reader if it uses features added in v1.2.
+**Compatibility contract:** All Fabric v1.x releases read v1 format files. Format changes that break backward compatibility increment the major version. The `min_reader_version` field allows forward compatibility — a v1.3 file can declare it needs at least a v1.2 reader if it uses features added in v1.2.
 
 This is declared before open-source launch. Format stability = trust. Without it, early adopters risk losing their data on upgrade.
 
@@ -725,8 +725,8 @@ Extensions are designed from day one, even if the loading mechanism ships later.
 
 Following DuckDB's extension template approach:
 - Extensions are loadable shared libraries (.so/.dylib/.dll) or WASM modules
-- Signed with Attest keys for security
-- Distributed via a registry (`attestdb install bio`)
+- Signed with Fabric keys for security
+- Distributed via a registry (`fabricdb install bio`)
 - Auto-loaded when referenced (`db.open("./my.db", vocabulary="bio")` auto-installs the bio vocabulary plugin)
 
 In Phase 2, extension points exist as Rust traits/interfaces. The bio vocabulary is the first "extension" even though it's statically linked. The dynamic loading mechanism ships in Phase 3.
@@ -735,7 +735,7 @@ In Phase 2, extension points exist as Rust traits/interfaces. The bio vocabulary
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│                Attest (Rust binary)                │
+│                Fabric (Rust binary)                │
 │                                                      │
 │  ┌──────────────────────────────────────────────┐    │
 │  │           Claim Ingestion API                │    │
@@ -772,7 +772,7 @@ In Phase 2, extension points exist as Rust traits/interfaces. The bio vocabulary
           ▲                           ▲
           │                           │
    Python/TS client              Application layer
-   (pip install attestdb)       (curator, insight engine,
+   (pip install fabricdb)       (curator, insight engine,
                                   domain-specific logic)
 ```
 
@@ -793,7 +793,7 @@ Weaviate's per-tenant shard architecture is the model. Each tenant gets an isola
 Embedding providers (OpenAI, Cohere, local ONNX models) can be registered to automatically generate embeddings on ingest when not provided:
 
 ```python
-db = attestdb.open("./my.db", vectorizer="text-embedding-3-small")
+db = fabricdb.open("./my.db", vectorizer="text-embedding-3-small")
 # Claims ingested without embeddings are auto-vectorized
 ```
 
@@ -887,11 +887,11 @@ These are addressed by Phase 2B Rust engine and Phase 3.
 
 ### Single Source of Truth
 
-Attest's claim log is the canonical record. The graph, embeddings, and any external system's copy are derived views. When Attest exports to Neo4j, it's materializing a view — the claims remain authoritative. This means Attest can serve as the single source of truth that feeds downstream systems, and can audit those systems for consistency.
+Fabric's claim log is the canonical record. The graph, embeddings, and any external system's copy are derived views. When Fabric exports to Neo4j, it's materializing a view — the claims remain authoritative. This means Fabric can serve as the single source of truth that feeds downstream systems, and can audit those systems for consistency.
 
 ### Export Adapters
 
-Attest exports materialized views of its claim graph to external systems and formats:
+Fabric exports materialized views of its claim graph to external systems and formats:
 
 | Target | Format | Method | Notes |
 |--------|--------|--------|-------|
@@ -902,11 +902,11 @@ Attest exports materialized views of its claim graph to external systems and for
 | NDJSON | Streaming JSON | `export_store()` | **Already built** — full round-trip fidelity via migration module |
 | REST API | HTTP endpoints | Console `/api/` routes | **Already available** via attest-console |
 
-Every export carries provenance. A Neo4j node created by Attest export includes the source chain, confidence, and timestamp as properties — not just the entity name and type. This is what makes the export auditable: you can always trace an exported fact back to its original claim.
+Every export carries provenance. A Neo4j node created by Fabric export includes the source chain, confidence, and timestamp as properties — not just the entity name and type. This is what makes the export auditable: you can always trace an exported fact back to its original claim.
 
 ### Database Audit
 
-Because Attest tracks provenance chains and confidence, it can evaluate whether an external database's facts are well-supported. The audit API compares Attest's grounded claims against an external system:
+Because Fabric tracks provenance chains and confidence, it can evaluate whether an external database's facts are well-supported. The audit API compares Fabric's grounded claims against an external system:
 
 ```python
 # Designed API:
@@ -917,12 +917,12 @@ audit = db.audit_against(
 
 # Returns:
 #   audit.in_attest_only     — claims with provenance that target system lacks
-#   audit.in_external_only      — facts the external system has that Attest doesn't
+#   audit.in_external_only      — facts the external system has that Fabric doesn't
 #   audit.confidence_divergence — same fact, different confidence/provenance quality
-#   audit.stale_external        — external facts contradicted by newer Attest claims
+#   audit.stale_external        — external facts contradicted by newer Fabric claims
 ```
 
-The audit concept: facts in the external system that have no Attest claim backing them are flagged as unsupported. Facts in Attest that are missing from the external system represent sync gaps. Facts that exist in both but with different confidence levels indicate divergence. This turns Attest into a provenance auditor for any downstream database.
+The audit concept: facts in the external system that have no Fabric claim backing them are flagged as unsupported. Facts in Fabric that are missing from the external system represent sync gaps. Facts that exist in both but with different confidence levels indicate divergence. This turns Fabric into a provenance auditor for any downstream database.
 
 ## Evaluation Harness [BUILT]
 

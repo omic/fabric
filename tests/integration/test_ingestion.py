@@ -5,7 +5,7 @@ import logging
 import numpy as np
 import pytest
 
-from attestdb.core.errors import (
+from fabricdb.core.errors import (
     CircularProvenanceError,
     DimensionalityError,
     DuplicateClaimError,
@@ -14,9 +14,9 @@ from attestdb.core.errors import (
     SchemaValidationError,
     VocabularyError,
 )
-from attestdb.core.types import ClaimInput, claim_from_dict, entity_summary_from_dict
-from attestdb.infrastructure.embedding_index import EmbeddingIndex
-from attestdb.infrastructure.ingestion import IngestionPipeline
+from fabricdb.core.types import ClaimInput, claim_from_dict, entity_summary_from_dict
+from fabricdb.infrastructure.embedding_index import EmbeddingIndex
+from fabricdb.infrastructure.ingestion import IngestionPipeline
 
 logging.disable(logging.WARNING)
 

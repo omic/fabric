@@ -1,8 +1,8 @@
-# Attest: Overview
+# Fabric: Overview
 
 ## One-Liner
 
-Attest is a claim-native database for building reality models — structured, provenanced, continuously-learning representations of what an organization knows, how it knows it, and where the gaps are.
+Fabric is a claim-native database for building reality models — structured, provenanced, continuously-learning representations of what an organization knows, how it knows it, and where the gaps are.
 
 ## The Problem
 
@@ -23,10 +23,10 @@ None of these build a **reality model** — a living, multi-scale representation
 ## Why It Matters
 
 1. **Any organization deploying agents needs this within 2-3 years.** Without it, agents are perpetual amnesiacs and organizational knowledge degrades instead of compounds.
-2. **The learning advantage compounds and is nearly impossible to replicate.** An organization running Attest for 2 years has accumulated evidence a competitor can't speed-run.
+2. **The learning advantage compounds and is nearly impossible to replicate.** An organization running Fabric for 2 years has accumulated evidence a competitor can't speed-run.
 3. **Cross-domain discovery is the highest-value output.** The connection between TREM2 and lipid metabolism in neurodegeneration, or between database connection pool exhaustion and authentication failures, or between semiconductor export restrictions and AI infrastructure spending — these connections only emerge when knowledge is structured, connected, and actively analyzed across domain boundaries.
 
-## What Attest Is
+## What Fabric Is
 
 A general-purpose, embeddable database for organizational reality models. Four properties differentiate it:
 
@@ -38,7 +38,7 @@ A general-purpose, embeddable database for organizational reality models. Four p
 
 **4. Emergent knowledge topology.** Topics, domains, and cross-domain connections emerge automatically from the graph structure. The system doesn't just store what you know — it shows you the SHAPE of your knowledge: where it's deep, where it's shallow, where domains connect, and where surprising gaps exist.
 
-**5. Export to any target, audit any database.** Attest's claim log is the canonical record — export materialized views to Neo4j, SQL databases, vector stores, or flat files. Because every fact carries provenance, Attest can audit external databases: which facts are well-supported, which lack evidence, which are contradicted by newer claims.
+**5. Export to any target, audit any database.** Fabric's claim log is the canonical record — export materialized views to Neo4j, SQL databases, vector stores, or flat files. Because every fact carries provenance, Fabric can audit external databases: which facts are well-supported, which lack evidence, which are contradicted by newer claims.
 
 ## How It Works (Three Examples)
 
@@ -54,7 +54,7 @@ An engineering team's monitoring agents, incident responders, and postmortem pro
 
 Analysts and research agents produce claims about companies, markets, and regulatory changes. "TSMC announced $40B Arizona fab expansion (document_extraction, press_release)," "US semiconductor export controls restrict EUV sales to China (document_extraction, federal_register)," "NVIDIA H100 supply constrained through Q3 (llm_inference, analyst_agent)." Topics emerge: "semiconductor supply chain," "AI infrastructure spending," "US-China trade." The insight engine notices: the "energy grid capacity" topic has growing connections to "AI infrastructure" but the team has almost no evidence on power availability at major data center regions — a gap that could affect investment theses.
 
-## What Attest Is Not
+## What Fabric Is Not
 
 - Not an agent memory system (Mem0, Zep compete there — different category, narrower scope)
 - Not a knowledge graph construction tool (Cognee, GraphRAG extract from text — we build reality models)
@@ -71,7 +71,7 @@ Analysts and research agents produce claims about companies, markets, and regula
 
 ## Distribution Model
 
-SQLite/DuckDB playbook: `pip install attestdb` or embed the Rust binary. Zero infrastructure. Ubiquity of the engine creates the ecosystem; value capture at the intelligence layer.
+SQLite/DuckDB playbook: `pip install fabricdb` or embed the Rust binary. Zero infrastructure. Ubiquity of the engine creates the ecosystem; value capture at the intelligence layer.
 
 ## Current Status
 
@@ -87,9 +87,9 @@ Phase 1 and Phase 2 are **complete**. The intelligence layer, Rust engine, and f
 
 **Multi-source knowledge graph:** Bulk loader ingests Hetionet (47K nodes, 2.3M edges), DisGeNET, STRING, and Reactome into a unified claim graph with full provenance. Drug repurposing demo predicts novel ALS candidates — 4/10 top predictions independently validated in PubMed (including a 2025 Dasatinib paper), 6/10 genuinely novel.
 
-**Domain vocabularies:** Biology (Omic), DevOps (service/deployment/incident), and ML experiment tracking (model/dataset/experiment) vocabularies ship with the engine. All importable from top-level `attestdb` module.
+**Domain vocabularies:** Biology (Omic), DevOps (service/deployment/incident), and ML experiment tracking (model/dataset/experiment) vocabularies ship with the engine. All importable from top-level `fabricdb` module.
 
-**Rust engine (Phase 2 — complete):** Three crates: `attest-core` (locked invariants), `attest-store` (27-method API with file locking, crash recovery, atomic writes), `attest-py` (PyO3 bindings). Benchmarks: 1.3M claims/sec insert, ~12µs entity query, 15µs BFS. NDJSON migration tooling for export/import.
+**Rust engine (Phase 2 — complete):** Three crates: `fabricdb-core` (locked invariants), `fabricdb-store` (27-method API with file locking, crash recovery, atomic writes), `fabricdb-py` (PyO3 bindings). Benchmarks: 1.3M claims/sec insert, ~12µs entity query, 15µs BFS. NDJSON migration tooling for export/import.
 
 ### Quantitative Results
 

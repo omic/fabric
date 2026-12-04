@@ -2,8 +2,8 @@
 
 import logging
 
-from attestdb.core.normalization import normalize_entity_id
-from attestdb.core.types import ClaimInput
+from fabricdb.core.normalization import normalize_entity_id
+from fabricdb.core.types import ClaimInput
 
 logging.disable(logging.WARNING)
 
@@ -627,8 +627,8 @@ def test_unrelated_entities_stay_separate(make_db):
 
 def test_external_id_overrides_text(make_db):
     """External ID match produces high score even with dissimilar names."""
-    from attestdb.core.types import EntitySummary
-    from attestdb.infrastructure.entity_resolver import EntityResolver
+    from fabricdb.core.types import EntitySummary
+    from fabricdb.infrastructure.entity_resolver import EntityResolver
 
     c = EntitySummary(
         id="gene_672", name="Gene 672", entity_type="gene",

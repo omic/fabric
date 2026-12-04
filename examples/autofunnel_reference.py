@@ -8,8 +8,8 @@ import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from attestdb import AttestDB
-from attestdb.core.types import ClaimStatus
+from fabricdb import FabricDB
+from fabricdb.core.types import ClaimStatus
 
 ACCOUNT = "demo:account-cedar"
 PRODUCT = "demo:product-lantern"
@@ -40,7 +40,7 @@ class Approval:
     reviewer: str
 
 
-def add_fact(db: AttestDB, key: str, text: str, source: str) -> str:
+def add_fact(db: FabricDB, key: str, text: str, source: str) -> str:
     if key not in REQUIRED or not text.strip() or not source.strip():
         raise ValueError("A required fact key, nonempty text and source are required")
     return db.ingest(
@@ -53,7 +53,7 @@ def add_fact(db: AttestDB, key: str, text: str, source: str) -> str:
     )
 
 
-def account_brief(db: AttestDB) -> dict:
+def account_brief(db: FabricDB) -> dict:
     facts, gaps = {}, []
     for key, entity in REQUIRED.items():
         rows = db.claims_for(entity, limit=101)
@@ -80,7 +80,7 @@ def account_brief(db: AttestDB) -> dict:
     return {"facts": facts, "gaps": gaps}
 
 
-def make_draft(db: AttestDB, recipient: str = RECIPIENT) -> Draft:
+def make_draft(db: FabricDB, recipient: str = RECIPIENT) -> Draft:
     local, separator, domain = recipient.partition("@")
     if (
         not local
@@ -114,7 +114,7 @@ def approve(draft: Draft, reviewer: str) -> Approval:
 
 
 def outbox_blocks(
-    db: AttestDB,
+    db: FabricDB,
     draft: Draft,
     approval: Approval | None,
     *,
@@ -139,7 +139,7 @@ def outbox_blocks(
 
 
 def stage_outbox(
-    db: AttestDB,
+    db: FabricDB,
     draft: Draft,
     approval: Approval | None,
     *,
@@ -168,7 +168,7 @@ def stage_outbox(
 
 
 def run_demo(db_path: str) -> dict:
-    db = AttestDB(db_path, embedding_dim=None)
+    db = FabricDB(db_path, embedding_dim=None)
     try:
         add_fact(db, "account_priority", "Keep an evidence register", "synthetic-account-note")
         before = account_brief(db)

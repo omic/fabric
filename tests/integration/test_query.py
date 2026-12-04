@@ -5,10 +5,10 @@ import time
 
 import pytest
 
-from attestdb.core.types import ClaimInput
-from attestdb.infrastructure.embedding_index import EmbeddingIndex
-from attestdb.infrastructure.ingestion import IngestionPipeline
-from attestdb.infrastructure.query_engine import QueryEngine
+from fabricdb.core.types import ClaimInput
+from fabricdb.infrastructure.embedding_index import EmbeddingIndex
+from fabricdb.infrastructure.ingestion import IngestionPipeline
+from fabricdb.infrastructure.query_engine import QueryEngine
 
 logging.disable(logging.WARNING)
 

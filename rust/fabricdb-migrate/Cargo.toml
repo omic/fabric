@@ -1,0 +1,18 @@
+[package]
+name = "fabricdb-migrate"
+version = "0.1.0"
+edition = "2021"
+description = "Migrate redb databases to LMDB format"
+
+[[bin]]
+name = "fabricdb-migrate"
+path = "src/main.rs"
+
+[dependencies]
+fabricdb-core = { path = "../fabricdb-core" }
+fabricdb-store = { path = "../fabricdb-store" }
+redb = "2.6"
+bincode = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zstd = "0.13"

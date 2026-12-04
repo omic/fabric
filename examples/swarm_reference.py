@@ -12,8 +12,8 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from attestdb import AttestDB
-from attestdb.mcp_tools_learning import recall, remember
+from fabricdb import FabricDB
+from fabricdb.mcp_tools_learning import recall, remember
 
 TASK = "synthetic:trim-display-name"
 BROKEN = "def display_name(value):\n    return value\n"
@@ -86,7 +86,7 @@ def run_demo(
         workspace = run_dir / "workspace"
         workspace.mkdir()
         (workspace / "solution.py").write_text(BROKEN, encoding="utf-8")
-        db = AttestDB(db_path, embedding_dim=None)
+        db = FabricDB(db_path, embedding_dim=None)
         try:
             prior = recall(db, TASK)
         finally:
@@ -118,7 +118,7 @@ def run_demo(
             ),
         }
         append_event(run_dir, "verification_completed", **evidence)
-        db = AttestDB(db_path, embedding_dim=None)
+        db = FabricDB(db_path, embedding_dim=None)
         try:
             memory = remember(
                 db,

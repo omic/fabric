@@ -1,15 +1,15 @@
 # Software Engineering Fabric
 
-**Implementation: Attest Swarm — offline synthetic reference.**
+**Implementation: Fabric Swarm — offline synthetic reference.**
 
-This small reference demonstrates the application loop using only public AttestDB
+This small reference demonstrates the application loop using only public FabricDB
 and Brain APIs. It is written independently of the private Swarm application.
 The builder is a deterministic fixture, not a coding model. No API credentials,
 subscriptions, external services or model calls are used.
 
 ## Run from this source checkout
 
-Install the matching candidate AttestDB wheel (including its native dependency),
+Install the matching candidate FabricDB wheel (including its native dependency),
 then run with a new directory:
 
 ```bash

@@ -1,4 +1,4 @@
-# Attest: Design Decisions
+# Fabric: Design Decisions
 
 Each section resolves one identified design risk. These decisions are binding — they constrain implementation in both Phase 1 and Phase 2. Engineers should treat disagreement with any decision as a blocking conversation, not a silent deviation.
 
@@ -547,7 +547,7 @@ Both engineers together:
 
 1. Set up shared repo with monorepo structure:
    ```
-   attestdb/
+   fabricdb/
      core/          # shared types, normalization function, hash functions
      infrastructure/ # Engineer 2: Kuzu layer, ingestion, query engine
      intelligence/   # Engineer 1: curator, insight engine, eval harness
@@ -684,7 +684,7 @@ The rule: if two PubMed papers would use the same gene symbol to refer to the en
 
 "enzyme_activity": {
     "metric": "Km"|"Vmax"|"kcat"|"kcat_over_km", "value": float,
-    "unit": str, "attestdb": str, "conditions": {}
+    "unit": str, "fabricdb": str, "conditions": {}
 }
 ```
 

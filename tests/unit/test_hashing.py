@@ -2,7 +2,7 @@
 
 import hashlib
 
-from attestdb.core.hashing import compute_claim_id, compute_content_id
+from fabricdb.core.hashing import compute_claim_id, compute_content_id
 
 
 def test_claim_id_pipe_delimited():
@@ -64,7 +64,7 @@ def test_content_id_differs_for_different_relationships():
 
 def test_opposite_predicates_symmetric():
     """If A opposes B, then B must oppose A."""
-    from attestdb.core.vocabulary import OPPOSITE_PREDICATES
+    from fabricdb.core.vocabulary import OPPOSITE_PREDICATES
 
     for a, b in OPPOSITE_PREDICATES.items():
         assert b in OPPOSITE_PREDICATES, f"{b!r} not in OPPOSITE_PREDICATES"
@@ -75,7 +75,7 @@ def test_opposite_predicates_symmetric():
 
 def test_no_overlap_symmetric_and_opposites():
     """Symmetric predicates should not appear in opposite pairs."""
-    from attestdb.core.vocabulary import OPPOSITE_PREDICATES, SYMMETRIC_PREDICATES
+    from fabricdb.core.vocabulary import OPPOSITE_PREDICATES, SYMMETRIC_PREDICATES
 
     for pred in SYMMETRIC_PREDICATES:
         assert pred not in OPPOSITE_PREDICATES, (

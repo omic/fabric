@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from attestdb.core.errors import DimensionalityError
-from attestdb.infrastructure.embedding_index import EmbeddingIndex
+from fabricdb.core.errors import DimensionalityError
+from fabricdb.infrastructure.embedding_index import EmbeddingIndex
 
 
 @pytest.fixture()

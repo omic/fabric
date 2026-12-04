@@ -1,5 +1,19 @@
 # Release notes
 
+## 0.3.0 (unreleased)
+
+- Renamed: the package is now `fabricdb` (`pip install fabricdb`, `import fabricdb`), the native wheel `fabricdb-py`, the Rust crates `fabricdb-core`, `fabricdb-store` and `fabricdb-migrate`, and the CLI `fabricdb`. `FabricDB` and `FabricError` replace `AttestDB` and `AttestError`.
+- New stores are `<name>.fab`. Existing `<name>.attest` stores open where they are, with their own lock and sidecar names; `fabricdb migrate-store <name>` renames one to `.fab`. If both `<name>.fab` and `<name>.attest` exist, opening `<name>` is refused.
+- MCP tools are `fabric_*`; calls to their old `attest_*` names are still answered.
+- Kept for one release, with deprecation warnings: `import attestdb` (the same modules as `fabricdb`), `AttestDB`, `AttestError`, the `attest*` commands and the `attest_*` tool names.
+
+Also in this release (unreleased 0.2.3):
+
+
+- Export the same versioned AutoCompany onboarding kit from installed OSS and Enterprise packages, with deterministic archives and per-file integrity receipts.
+- Refresh the Fabric catalog for merged Engineering investigations and Compliance plan-review workflows, keeping deployment and live-integration gates explicit.
+- Preserve setup defaults: local private workspace, paused automation, and no implicit service connection or external action.
+
 ## 0.2.2
 
 - Organize the application roadmap as Fabric reference implementations with explicit readiness labels.
@@ -12,7 +26,7 @@ The examples and setup kit make no live model calls. Separate private applicatio
 ## 0.2.1
 
 - Restore five local brain memory tools, test real MCP client sessions across server restarts, and preserve client settings during install/uninstall.
-- Configure Codex through TOML, remove its obsolete Attest notify hook, and stop installing unavailable lifecycle hooks.
+- Configure Codex through TOML, remove its obsolete Fabric notify hook, and stop installing unavailable lifecycle hooks.
 - Keep MCP startup local rather than enabling paid embeddings merely because an API key is present.
 - Add a synthetic compliance evidence example, application architecture diagrams, and a readiness-labelled reference roadmap.
 - Avoid rewriting unchanged embedding indexes; persist caller-supplied embedding model labels.
