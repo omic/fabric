@@ -1,6 +1,6 @@
 [project]
 name = "attestdb"
-version = "0.3.1"
+version = "0.3.2"
 description = "Renamed fabricdb. This package keeps `import attestdb` and the attest* commands working for one release."
 readme = "README.md"
 license = {text = "Apache-2.0"}

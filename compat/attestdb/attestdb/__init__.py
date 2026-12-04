@@ -34,9 +34,11 @@ class _Alias(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         own = os.path.join(os.path.dirname(__file__), fullname[len(OLD) + 1:] + ".py")
         if os.path.isfile(own):
             return importlib.util.spec_from_file_location(fullname, own)
-        if importlib.util.find_spec(new_name(fullname)) is None:
+        target = importlib.util.find_spec(new_name(fullname))
+        if target is None:
             return None
-        return importlib.util.spec_from_loader(fullname, self)
+        # origin: `python -m` sets sys.argv[0] from it, which argparse names the program by.
+        return importlib.util.spec_from_loader(fullname, self, origin=target.origin)
 
     def create_module(self, spec):
         return importlib.import_module(new_name(spec.name))
