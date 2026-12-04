@@ -1,5 +1,9 @@
 # Release notes
 
+## attestdb 0.3.2
+
+- `python -m attestdb.<module>` gives the module its program name, so a module that reads its command line (`python -m attestdb.onboarding`) no longer fails with a `TypeError`. Only the `attestdb` compatibility package changes; `fabricdb` stays 0.3.1.
+
 ## 0.3.1
 
 Fixes upgrades from attestdb 0.2, found in review of 0.3.0 (yanked). `fabricdb-py` moves to 0.3.1 with it, unchanged.
