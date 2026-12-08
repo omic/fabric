@@ -1,9 +1,9 @@
 """MCP server exposing FabricDB operations to AI agents.
 
 Usage:
-    attest-mcp                                    # stdio (Claude Desktop, Cursor)
-    attest-mcp --transport sse --port 8892        # SSE over HTTP
-    attest-mcp --transport streamable-http        # Streamable HTTP
+    fabricdb-mcp                                  # stdio (Claude Desktop, Cursor)
+    fabricdb-mcp --transport sse --port 8892      # SSE over HTTP
+    fabricdb-mcp --transport streamable-http      # Streamable HTTP
     python -m fabricdb serve --port 8892          # CLI shortcut for SSE
 
 Environment variables:
@@ -1834,10 +1834,10 @@ def _start_version_watchdog():
 
 
 def main():
-    """Entry point: attest-mcp"""
+    """Entry point: fabricdb-mcp"""
     import argparse
 
-    parser = argparse.ArgumentParser(prog="attest-mcp")
+    parser = argparse.ArgumentParser(prog="fabricdb-mcp")
     parser.add_argument(
         "--transport",
         choices=["stdio", "sse", "streamable-http"],

@@ -268,7 +268,7 @@ def cmd_serve(args):
 
     # Inject args so mcp_server.main()'s argparse sees them
     _sys.argv = [
-        "attest-mcp",
+        "fabricdb-mcp",
         "--transport", args.transport,
         "--host", args.host,
         "--port", str(args.port),
@@ -571,7 +571,7 @@ def cmd_query(args):
 
 def main():
     parser = argparse.ArgumentParser(
-        prog="attest",
+        prog="fabricdb",
         description="Attest — the database for knowledge you can verify",
     )
     sub = parser.add_subparsers(dest="command", help="Available commands")

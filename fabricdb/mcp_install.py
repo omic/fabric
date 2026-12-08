@@ -4,12 +4,12 @@ Configures the Attest MCP server for Claude Code, Cursor, Windsurf,
 Codex, Gemini CLI, and other MCP-compatible coding tools.
 
 Usage:
-    attest-mcp install                      # Auto-detect tools, project scope
-    attest-mcp install --tool claude        # Claude Code only
-    attest-mcp install --tool cursor        # Cursor only
-    attest-mcp install --global             # User scope (all projects)
-    attest-mcp recall                       # SessionStart hook output
-    attest-mcp uninstall                    # Remove from all tools
+    fabricdb-mcp install                  # Auto-detect tools, project scope
+    fabricdb-mcp install --tool claude    # Claude Code only
+    fabricdb-mcp install --tool cursor    # Cursor only
+    fabricdb-mcp install --global         # User scope (all projects)
+    fabricdb-mcp recall                   # SessionStart hook output
+    fabricdb-mcp uninstall                # Remove from all tools
 """
 
 from __future__ import annotations
@@ -2163,7 +2163,7 @@ def benchmark(db_path: str | None = None) -> None:
     """
     memory_db = Path(db_path) if db_path else DEFAULT_MEMORY_DB
     if not memory_db.exists():
-        print("No memory database found. Start using attest-mcp to build knowledge.")
+        print("No memory database found. Start using fabricdb-mcp to build knowledge.")
         return
 
     try:
@@ -2593,7 +2593,7 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser(
-        prog="attest-mcp",
+        prog="fabricdb-mcp",
         description="Attest MCP server — persistent memory for coding agents",
     )
     sub = parser.add_subparsers(dest="command")

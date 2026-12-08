@@ -5,7 +5,7 @@ The Python API uses a Rust storage engine backed by LMDB.
 
 ![Fabric reference implementations and their current readiness](docs/assets/application-map.svg)
 
-Brain features below are tested on fabricdb 0.3.1 from PyPI.
+Brain features below need fabricdb 0.3.1 or later.
 
 ## Start with AutoCompany
 
@@ -28,7 +28,7 @@ Choose a Fabric reference implementation:
 
 | Priority | Fabric reference implementation | Purpose | Readiness |
 | --- | --- | --- | --- |
-| 1 | [Agent Memory Fabric](#agent-memory-fabric) (Brain) | Persistent findings, failed approaches and session outcomes | Tested in 0.3.1 |
+| 1 | [Agent Memory Fabric](#agent-memory-fabric) (Brain) | Persistent findings, failed approaches and session outcomes | Tested |
 | 2 | [Software Engineering Fabric](#software-engineering-fabric) (Fabric Swarm) | One synthetic builder, real tests, Brain memory and replay | Runnable offline example |
 | 3 | [Compliance Fabric](#compliance-fabric) | Find uncovered obligations; reopen gaps after evidence withdrawal | Runnable synthetic example |
 | 4 | [Sales and Marketing Fabric](#sales-and-marketing-fabric) (AutoFunnel) | Sourced account briefs, drafts and approval-gated local staging | Runnable offline example |

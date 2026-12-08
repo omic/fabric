@@ -134,7 +134,7 @@ def _cli_main() -> None:
     import argparse
 
     parser = argparse.ArgumentParser(
-        prog="attest-manager",
+        prog="fabricdb-manager",
         description="Attest Manager — team activity intelligence",
     )
     sub = parser.add_subparsers(dest="command")
