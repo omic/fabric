@@ -29,11 +29,11 @@ def install(tool: str | None = None, scope: str = "user") -> None:
         detected = [k for k, v in TOOLS.items() if v["detect"]()]
         if detected:
             print(f"\n  Detected: {', '.join(detected)}")
-            print("  But no tools were configured. Try: attest brain install --tool claude")
+            print("  But no tools were configured. Try: fabricdb brain install --tool claude")
         else:
             print("\n  No coding tools detected.")
             print("  Install Claude Code, Cursor, or Windsurf first, then re-run.")
-            print("  Or install manually: attest brain install --tool claude")
+            print("  Or install manually: fabricdb brain install --tool claude")
         return
 
     print(f"\n  Brain installed for: {', '.join(TOOLS[t]['name'] for t in configured)}")
@@ -58,7 +58,7 @@ def status() -> None:
     print("Attest Brain Status\n")
 
     if not DEFAULT_MEMORY_DB.exists():
-        print("  Not initialized. Run: attest brain install")
+        print("  Not initialized. Run: fabricdb brain install")
         return
 
     from fabricdb.infrastructure.fabric_db import FabricDB
