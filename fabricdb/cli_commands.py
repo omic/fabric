@@ -159,7 +159,7 @@ def cmd_mcp_config(args):
 
     attest_mcp = _find_attest_mcp()
     if not attest_mcp:
-        print("Error: attest-mcp not found. Reinstall: pip install fabricdb")
+        print("Error: fabricdb-mcp not found. Reinstall: pip install fabricdb")
         sys.exit(1)
 
     config_entry = {
@@ -291,7 +291,7 @@ def cmd_doctor(args):
             except Exception:
                 pass
     if not mcp_found:
-        check("MCP config", False, "not configured", "Run `attest mcp-config` to set up.")
+        check("MCP config", False, "not configured", "Run `fabricdb mcp-config` to set up.")
 
     # Cloud API
     api_key = config.get_api_key()
@@ -447,7 +447,7 @@ def cmd_trial_start(args):
         print()
         print("  Your cloud API is ready. Try:")
         print("  * attest stats              — see your usage")
-        print("  * attest mcp-config         — connect to Claude Code")
+        print("  * fabricdb mcp-config       — connect to Claude Code")
         print("  * attest trial status       — check trial status")
 
         try:

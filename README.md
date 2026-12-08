@@ -76,8 +76,8 @@ Install the MCP extra, then configure your coding client:
 
 ```bash
 pip install 'fabricdb[mcp]'
-attest brain install --tool claude
-# Or: attest brain install --tool codex
+fabricdb brain install --tool claude
+# Or: fabricdb brain install --tool codex
 ```
 
 Restart the client. Ask it to call
