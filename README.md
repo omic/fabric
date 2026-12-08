@@ -5,8 +5,7 @@ The Python API uses a Rust storage engine backed by LMDB.
 
 ![Fabric reference implementations and their current readiness](docs/assets/application-map.svg)
 
-This is the **0.2.2 release candidate**. Brain features below require this
-candidate; they are not a claim about older published packages.
+Brain features below are tested on fabricdb 0.3.1 from PyPI.
 
 ## Start with AutoCompany
 
@@ -29,7 +28,7 @@ Choose a Fabric reference implementation:
 
 | Priority | Fabric reference implementation | Purpose | Readiness |
 | --- | --- | --- | --- |
-| 1 | [Agent Memory Fabric](#agent-memory-fabric) (Brain) | Persistent findings, failed approaches and session outcomes | Tested release candidate |
+| 1 | [Agent Memory Fabric](#agent-memory-fabric) (Brain) | Persistent findings, failed approaches and session outcomes | Tested in 0.3.1 |
 | 2 | [Software Engineering Fabric](#software-engineering-fabric) (Fabric Swarm) | One synthetic builder, real tests, Brain memory and replay | Runnable offline example |
 | 3 | [Compliance Fabric](#compliance-fabric) | Find uncovered obligations; reopen gaps after evidence withdrawal | Runnable synthetic example |
 | 4 | [Sales and Marketing Fabric](#sales-and-marketing-fabric) (AutoFunnel) | Sourced account briefs, drafts and approval-gated local staging | Runnable offline example |
@@ -95,7 +94,7 @@ semantic recall, and preserves other client settings.
 
 Fabric Swarm is represented here by an offline synthetic example.
 
-From a source checkout with the candidate FabricDB package installed:
+From a source checkout with the FabricDB package installed:
 
 ```bash
 python examples/swarm_reference.py --run-dir /tmp/attest-swarm-demo --db /tmp/swarm-memory.attest
@@ -111,7 +110,7 @@ This example makes no model calls. See the [walkthrough and limits](docs/swarm-r
 
 AutoFunnel is represented here by an offline synthetic example.
 
-From a source checkout with the candidate FabricDB package installed:
+From a source checkout with the FabricDB package installed:
 
 ```bash
 python examples/autofunnel_reference.py
