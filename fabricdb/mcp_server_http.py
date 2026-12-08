@@ -4,9 +4,9 @@ Wraps the FastMCP streamable-http app with health endpoint, CORS, and optional
 Bearer-token auth.
 
 Usage:
-    attest-mcp-http                          # default :8893
-    attest-mcp-http --port 9000 --api-key sk-xxx
-    ATTEST_API_KEY=sk-xxx attest-mcp-http
+    fabricdb-mcp-http                        # default :8893
+    fabricdb-mcp-http --port 9000 --api-key sk-xxx
+    ATTEST_API_KEY=sk-xxx fabricdb-mcp-http
 
 Environment variables:
     ATTEST_DB_PATH — database file path (default: "attest.db")
@@ -289,12 +289,12 @@ def create_http_app(db_path: str = "attest.db", api_key: str | None = None) -> S
 
 
 def main():
-    """Entry point: attest-mcp-http"""
+    """Entry point: fabricdb-mcp-http"""
     import argparse
 
     import uvicorn
 
-    parser = argparse.ArgumentParser(prog="attest-mcp-http")
+    parser = argparse.ArgumentParser(prog="fabricdb-mcp-http")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8893, help="Bind port (default: 8893)")
     parser.add_argument("--db", default=None, help="DB path (overrides ATTEST_DB_PATH)")

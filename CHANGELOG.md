@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.3.2
+
+- The README and the hints `fabricdb brain` and `fabricdb doctor` print name `fabricdb` commands. 0.3.1 told new users to run `attest brain install`, which only the `attestdb` compatibility package installs.
+- Help and usage text name the `fabricdb`, `fabricdb-mcp`, `fabricdb-mcp-http`, `fabricdb-brain` and `fabricdb-manager` programs instead of their `attest*` names.
+- `fabricdb-py` is versioned 0.3.2 with the release and is unchanged; `fabricdb` still accepts `fabricdb-py` 0.3.1.
+
 ## attestdb 0.3.2
 
 - `python -m attestdb.<module>` gives the module its program name, so a module that reads its command line (`python -m attestdb.onboarding`) no longer fails with a `TypeError`. Only the `attestdb` compatibility package changes; `fabricdb` stays 0.3.1.

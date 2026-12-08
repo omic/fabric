@@ -1,6 +1,6 @@
 [project]
 name = "fabricdb"
-version = "0.3.1"
+version = "0.3.2"
 description = "Embedded claim database with provenance, confidence and retraction"
 readme = "README.md"
 license = "Apache-2.0"

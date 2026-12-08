@@ -92,7 +92,7 @@ def _cli_main() -> None:
     import argparse
 
     parser = argparse.ArgumentParser(
-        prog="attest-brain",
+        prog="fabricdb-brain",
         description="Attest Brain — personal knowledge system for AI agents",
     )
     sub = parser.add_subparsers(dest="command")
